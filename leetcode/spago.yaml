@@ -1,0 +1,20 @@
+package:
+  name: leetcode-bench
+  dependencies:
+    - arrays
+    - arrays-indexed
+    - console
+    - control
+    - effect
+    - foldable-traversable
+    - foreign-object
+    - integers
+    - maybe
+    - newtype
+    - ordered-collections
+    - orders
+    - partial
+    - prelude
+    - st
+    - strings
+    - tuples

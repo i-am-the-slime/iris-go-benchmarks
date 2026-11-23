@@ -1,0 +1,7 @@
+workspace:
+  packageSet:
+    registry: 71.0.0
+  extraPackages:
+    arrays-indexed:
+      git: https://github.com/rowtype-yoga/purescript-arrays-indexed.git
+      ref: v0.1.0

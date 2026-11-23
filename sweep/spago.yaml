@@ -1,0 +1,26 @@
+package:
+  name: sweep-bench
+  dependencies:
+    - arrays
+    - arrays-indexed
+    - console
+    - control
+    - effect
+    - either
+    - foldable-traversable
+    - foreign-object
+    - integers
+    - lists
+    - maybe
+    - newtype
+    - numbers
+    - ordered-collections
+    - orders
+    - partial
+    - prelude
+    - refs
+    - st
+    - strings
+    - tailrec
+    - tuples
+    - unfoldable
