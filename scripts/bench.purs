@@ -1,0 +1,318 @@
+#!/usr/bin/env gogogo
+-- | Builds each benchmark twice, from the PureScript with Iris and from the hand-written Go, runs
+-- | both, and prints Go's time as a share of Iris's: above 100 % Iris is faster. Each score is
+-- | judged against baselines/<suite>.json, and a regression or a program whose output differs
+-- | from its Go twin makes the script exit with 1.
+-- |
+-- |   gogogo scripts/bench.purs <perceus|leetcode|sweep|all> [--runs N] [--save-baseline] [name...]
+-- |
+-- | `IRIS` names the iris binary, `IRIS_GO` a local iris-go checkout to build against.
+module Bench where
+
+import Script.Prelude
+
+import Data.Array as Array
+import Data.Array.NonEmpty as NonEmptyArray
+import Data.Foldable (for_)
+import Data.Int as Int
+import Data.Maybe (fromMaybe, isJust)
+import Data.Number as Number
+import Data.String (Pattern(..))
+import Data.String as String
+import Data.Traversable (for)
+import Data.Tuple.Nested ((/\))
+import Foreign.Object as Object
+import Script.Baseline (Verdict(..), judge, readBaseline, verdictLabel, writeBaseline)
+import Script.Environment (envOr, setEnvUnlessSet)
+import Script.Files (changeDirectory, copyTree, scriptDirectory)
+import Script.Hyperfine (defaultBenchmark, hyperfine)
+import Script.Statistics (median, percentOf)
+import Script.Table (markdownTable)
+import Script.Text (decimals, linesOf, substitute)
+
+main :: Effect Unit
+main = run do
+  here <- scriptDirectory
+  changeDirectory (here / "..")
+  options <- parseOptions <$> (args # liftEffect)
+  useTheBenchmarkToolchain
+  verdicts <- for (suitesFor options.suite) (benchmarkSuite options)
+  when (Array.any not verdicts) (exit 1 # liftEffect)
+
+------------------------------------------------------------------------------------------------
+-- Options
+
+type Options = { suite :: String, runs :: Int, saveBaseline :: Boolean, only :: Array String }
+
+parseOptions :: Array String -> Options
+parseOptions given = case Array.uncons given of
+  Just { head: suite, tail } -> readFlags { suite, runs: 7, saveBaseline: false, only: [] } tail
+  Nothing -> { suite: "all", runs: 7, saveBaseline: false, only: [] }
+  where
+  readFlags options flags = case Array.uncons flags of
+    Nothing -> options
+    Just { head: "--runs", tail } -> readFlags options { runs = fromMaybe options.runs (Int.fromString =<< Array.head tail) } (Array.drop 1 tail)
+    Just { head: "--save-baseline", tail } -> readFlags options { saveBaseline = true } tail
+    Just { head: name, tail } -> readFlags options { only = Array.snoc options.only name } tail
+
+suitesFor :: String -> Array Suite
+suitesFor = case _ of
+  "all" -> [ perceus, leetcode, sweep ]
+  name -> Array.filter (\suite -> suite.name == name) [ perceus, leetcode, sweep ]
+
+-- | Go 1.27 with SIMD, as the Go that Iris writes wants it.
+useTheBenchmarkToolchain :: forall r. Om r () Unit
+useTheBenchmarkToolchain = do
+  _ <- setEnvUnlessSet "GOTOOLCHAIN" "go1.27.4"
+  _ <- setEnvUnlessSet "GOEXPERIMENT" "simd"
+  runtime <- envOr "IRIS_GO" "the published iris-go"
+  log ("iris-go: " <> runtime)
+
+------------------------------------------------------------------------------------------------
+-- Suites
+
+-- | One row of a suite's table: the times of both sides for one benchmark, and what else is
+-- | worth seeing next to them.
+type Row =
+  { name :: String
+  , goSeconds :: Number
+  , irisSeconds :: Number
+  , sameOutput :: Boolean
+  , details :: Array String
+  }
+
+type Suite =
+  { name :: String
+  , detailHeaders :: Array String
+  , measure :: forall r. Options -> Om r () (Array Row)
+  }
+
+-- | Measures a suite, prints its table, and says whether everything held up.
+benchmarkSuite :: forall r. Options -> Suite -> Om r () Boolean
+benchmarkSuite options suite = do
+  log ("== " <> suite.name)
+  rows <- suite.measure options
+  baseline <- readBaseline baselineFile
+  let judged = rows <#> \row -> { row, verdict: judge 0.1 baseline row.name (goShare row) }
+  log (markdownTable headers (tableRow <$> judged))
+  when options.saveBaseline do
+    writeBaseline baselineFile (Object.union (Object.fromFoldable ((\row -> row.name /\ goShare row) <$> rows)) baseline)
+    log ("saved " <> baselineFile)
+  pure (Array.all (\{ row, verdict } -> row.sameOutput && verdict /= Regressed) judged)
+  where
+  baselineFile = "baselines" / (suite.name <> ".json")
+  headers = [ "benchmark", "Go", "Iris", "Go÷Iris", "baseline", "output" ] <> suite.detailHeaders
+  tableRow { row, verdict } =
+    [ row.name, seconds row.goSeconds, seconds row.irisSeconds, decimals 0 (goShare row) <> " %", verdictLabel verdict, if row.sameOutput then "same" else "DIFFERS" ]
+      <> row.details
+
+-- | Go's time as a share of Iris's: above 100 % Iris is faster.
+goShare :: Row -> Number
+goShare row = percentOf row.goSeconds row.irisSeconds
+
+------------------------------------------------------------------------------------------------
+-- A program per benchmark: Perceus and LeetCode
+
+-- | A benchmark with a program of its own on each side: the PureScript module whose main it
+-- | runs, the Go package next to it, and the argument both get.
+type ProgramCase = { name :: String, module :: String, goPackage :: String, argument :: String }
+
+perceus :: Suite
+perceus = programSuite "perceus" "Bench"
+  [ { name: "nqueens", module: "NQueens", goPackage: "nqueens", argument: "13" }
+  , { name: "rbtree", module: "RBTree", goPackage: "rbtree", argument: "4200000" }
+  , { name: "rbtreeck", module: "RBTreeCk", goPackage: "rbtreeck", argument: "4200000" }
+  , { name: "deriv", module: "Deriv", goPackage: "deriv", argument: "10" }
+  , { name: "cfold", module: "CFold", goPackage: "cfold", argument: "20" }
+  , { name: "quicksort10k", module: "Quicksort", goPackage: "quicksort", argument: "1" }
+  , { name: "quicksort1M", module: "Quicksort", goPackage: "quicksort", argument: "1000000" }
+  ]
+
+leetcode :: Suite
+leetcode = programSuite "leetcode" "LC"
+  [ { name: "trapping-rain-water", module: "TrappingRainWater", goPackage: "trapping-rain-water", argument: "1000" }
+  , { name: "group-anagrams", module: "GroupAnagrams", goPackage: "group-anagrams", argument: "1500000" }
+  , { name: "longest-substring", module: "LongestSubstring", goPackage: "longest-substring", argument: "100" }
+  , { name: "meeting-rooms-ii", module: "MeetingRooms", goPackage: "meeting-rooms-ii", argument: "20" }
+  , { name: "largest-rectangle", module: "LargestRectangle", goPackage: "largest-rectangle", argument: "400" }
+  , { name: "edit-distance", module: "EditDistance", goPackage: "edit-distance", argument: "45" }
+  , { name: "number-of-islands", module: "NumberOfIslands", goPackage: "number-of-islands", argument: "10" }
+  , { name: "median-stream", module: "MedianStream", goPackage: "median-stream", argument: "1000000" }
+  , { name: "median-two-sorted", module: "MedianTwoSorted", goPackage: "median-two-sorted", argument: "4000000" }
+  , { name: "counting-bits", module: "CountingBits", goPackage: "counting-bits", argument: "340" }
+  , { name: "longest-subarray-limit", module: "LongestCalmSubarray", goPackage: "longest-subarray-limit", argument: "20" }
+  , { name: "cat-and-mouse", module: "CatAndMouse", goPackage: "cat-and-mouse", argument: "1500" }
+  , { name: "minimum-height-trees", module: "MinimumHeightTrees", goPackage: "minimum-height-trees", argument: "8" }
+  , { name: "longer-segments", module: "LongerSegments", goPackage: "longer-segments", argument: "1000" }
+  , { name: "count-substrings-one-diff", module: "OneLetterDifferences", goPackage: "count-substrings-one-diff", argument: "160" }
+  ]
+
+-- | Builds both programs of each case, checks they print the same, and times them with hyperfine.
+programSuite :: String -> String -> Array ProgramCase -> Suite
+programSuite name modulePrefix cases =
+  { name
+  , detailHeaders: [ "peak RSS Go / Iris", "load" ]
+  , measure
+  }
+  where
+  measure :: forall r. Options -> Om r () (Array Row)
+  measure options = for (selected options cases) \programCase -> do
+    irisBinary <- buildWithIris name (modulePrefix <> "." <> programCase.module) programCase.name
+    goBinary <- buildGo name ("./" <> programCase.goPackage) programCase.name
+    irisOutput <- x irisBinary [ programCase.argument ]
+    goOutput <- x goBinary [ programCase.argument ]
+    load <- loadAverage
+    measured <- hyperfine defaultBenchmark { commands = [ goBinary <> " " <> programCase.argument, irisBinary <> " " <> programCase.argument ], runs = options.runs }
+    let goSide = medianOf (Array.index measured 0)
+    let irisSide = medianOf (Array.index measured 1)
+    pure
+      { name: programCase.name
+      , goSeconds: goSide.seconds
+      , irisSeconds: irisSide.seconds
+      , sameOutput: comparable goOutput == comparable irisOutput
+      , details: [ decimals 0 goSide.mebibytes <> " / " <> decimals 0 irisSide.mebibytes <> " MiB", load ]
+      }
+
+  medianOf = maybe { seconds: 0.0, mebibytes: 0.0 } \side -> { seconds: side.medianWallSeconds, mebibytes: side.medianPeakMebibytes }
+
+-- | Output with the differences in how the two sides print numbers and lists taken out.
+comparable :: String -> String
+comparable output = String.joinWith "\n" (Array.filter (_ /= "done") (linesOf (substitute [ ", " /\ ",", ".0]" /\ "]" ] (String.trim output))))
+
+selected :: forall a. Options -> Array { name :: String | a } -> Array { name :: String | a }
+selected { only } cases = if Array.null only then cases else Array.filter (\c -> Array.elem c.name only) cases
+
+------------------------------------------------------------------------------------------------
+-- One program for many benchmarks: the sweep
+
+-- | The sweep's programs time each section themselves, on inputs of size n and 10 n, and print
+-- | `section, size, nanoseconds, allocations, bytes, digest` per line. Both run in turns, `runs`
+-- | times; a section whose Iris time grows three times faster than Go's from n to 10 n is flagged.
+sweep :: Suite
+sweep =
+  { name: "sweep"
+  , detailHeaders: [ "allocs Go / Iris", "bytes Go / Iris", "10n÷n Go", "10n÷n Iris", "complexity" ]
+  , measure
+  }
+  where
+  measure :: forall r. Options -> Om r () (Array Row)
+  measure options = do
+    irisBinary <- buildWithIris "sweep" "Sweep.Main" "sweep"
+    goBinary <- buildGo "sweep" "." "sweep"
+    outputs <- for (Array.replicate options.runs unit) \_ -> do
+      goRun <- x goBinary ([] :: Array String)
+      irisRun <- x irisBinary ([] :: Array String)
+      pure { go: sweepLines goRun, iris: sweepLines irisRun }
+    let goRuns = Array.concatMap _.go outputs
+    let irisRuns = Array.concatMap _.iris outputs
+    let sections = summarise goRuns irisRuns
+    pure (Array.filter (\row -> Array.null options.only || Array.any (\name -> String.contains (Pattern name) row.name) options.only) (sectionRow sections <$> sections))
+
+  sectionRow sections section = do
+    let partner = Array.find (\other -> other.section == section.section && other.size /= section.size) sections
+    let small = maybe section (\other -> if section.size < other.size then section else other) partner
+    let large = maybe section (\other -> if section.size < other.size then other else section) partner
+    let goGrowth = large.go.nanos `dividedBy` small.go.nanos
+    let irisGrowth = large.iris.nanos `dividedBy` small.iris.nanos
+    { name: section.section <> " " <> show section.size
+    , goSeconds: section.go.nanos `dividedBy` 1.0e9
+    , irisSeconds: section.iris.nanos `dividedBy` 1.0e9
+    , sameOutput: section.sameDigest
+    , details:
+        [ count section.go.mallocs <> " / " <> count section.iris.mallocs
+        , count section.go.bytes <> " / " <> count section.iris.bytes
+        , decimals 1 goGrowth
+        , decimals 1 irisGrowth
+        , if irisGrowth >= 3.0 * goGrowth then "COMPLEXITY" else ""
+        ]
+    }
+
+type SweepLine = { section :: String, size :: Int, nanos :: Number, mallocs :: Number, bytes :: Number, digest :: String }
+
+type Medians = { nanos :: Number, mallocs :: Number, bytes :: Number }
+
+type Section = { section :: String, size :: Int, go :: Medians, iris :: Medians, sameDigest :: Boolean }
+
+sweepLines :: String -> Array SweepLine
+sweepLines output = Array.mapMaybe sweepLine (linesOf (String.trim output))
+  where
+  sweepLine line = case String.split (Pattern "\t") line of
+    [ section, size, nanos, mallocs, bytes, digest ] -> do
+      { section, size: _, nanos: _, mallocs: _, bytes: _, digest } <$> Int.fromString size <*> Number.fromString nanos <*> Number.fromString mallocs <*> Number.fromString bytes
+    _ -> Nothing
+
+-- | The medians of every (section, size) Go printed, next to Iris's.
+summarise :: Array SweepLine -> Array SweepLine -> Array Section
+summarise goRuns irisRuns = Array.mapMaybe summariseKey keys
+  where
+  keys = Array.nubByEq sameKey goRuns
+  sameKey a b = a.section == b.section && a.size == b.size
+  summariseKey key = do
+    goLines <- NonEmptyArray.fromArray (Array.filter (sameKey key) goRuns)
+    irisLines <- NonEmptyArray.fromArray (Array.filter (sameKey key) irisRuns)
+    pure
+      { section: key.section
+      , size: key.size
+      , go: medians goLines
+      , iris: medians irisLines
+      , sameDigest: (NonEmptyArray.head goLines).digest == (NonEmptyArray.head irisLines).digest
+      }
+  medians lines = do
+    let all = NonEmptyArray.toArray lines
+    { nanos: middle (_.nanos <$> all), mallocs: middle (_.mallocs <$> all), bytes: middle (_.bytes <$> all) }
+  middle = fromMaybe 0.0 <<< median
+
+------------------------------------------------------------------------------------------------
+-- Building
+
+-- | Compiles the entry point of a suite's PureScript to a Go program with Iris, keeps the Go it
+-- | wrote in gen/<suite>/<name> and the program in bin/<suite>/iris-<name>.
+buildWithIris :: forall r. String -> String -> String -> Om r () FilePath
+buildWithIris suite entryModule name = do
+  iris <- envOr "IRIS" "iris"
+  built <- x iris [ "go", "-p", suite <> "-bench", "--entry", entryModule <> ".main" ]
+  let generated = ".spago" / "go" / (suite <> "-bench") / "module"
+  removeDir ("gen" / suite / name)
+  copyTree generated ("gen" / suite / name)
+  mkdirp ("bin" / suite)
+  let binary = "bin" / suite / ("iris-" <> name)
+  copyFile (lastLine built) binary
+  x_ "chmod" [ "+x", binary ]
+  pure binary
+  where
+  lastLine = fromMaybe "" <<< Array.last <<< linesOf
+
+-- | Builds a package of a suite's hand-written Go into bin/<suite>/go-<name>.
+buildGo :: forall r. String -> String -> String -> Om r () FilePath
+buildGo suite goPackage name = do
+  root <- cwd # liftEffect
+  let binary = root / "bin" / suite / ("go-" <> name)
+  mkdirp ("bin" / suite)
+  _ <- xWith "go" [ "build", "-o", binary, goPackage ] (_ { cwd = Just (suite / "go") })
+  pure binary
+
+------------------------------------------------------------------------------------------------
+-- Small things
+
+-- | The machine's load averages over 1, 5 and 15 minutes, to tell a noisy run from a slow one.
+loadAverage :: forall r. Om r () String
+loadAverage = do
+  averages <- x "sysctl" [ "-n", "vm.loadavg" ]
+  pure (String.trim (substitute [ "{" /\ "", "}" /\ "" ] averages))
+
+seconds :: Number -> String
+seconds value
+  | value >= 1.0 = decimals 3 value <> " s"
+  | value >= 0.001 = decimals 2 (value * 1000.0) <> " ms"
+  | value >= 0.000001 = decimals 1 (value * 1.0e6) <> " µs"
+  | otherwise = decimals 0 (value * 1.0e9) <> " ns"
+
+count :: Number -> String
+count value
+  | value >= 1.0e6 = decimals 1 (value `dividedBy` 1.0e6) <> "M"
+  | value >= 1.0e3 = decimals 1 (value `dividedBy` 1.0e3) <> "k"
+  | otherwise = decimals 0 value
+
+-- | Division; Script.Prelude's `/` joins paths.
+dividedBy :: Number -> Number -> Number
+dividedBy = div
