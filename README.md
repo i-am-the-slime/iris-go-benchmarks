@@ -6,7 +6,7 @@ and a script times both and tells you how close Iris gets.
 | Suite | What's in it |
 | --- | --- |
 | `perceus` | the Perceus paper's programs: nqueens, red-black trees, deriv, cfold, quicksort |
-| `leetcode` | fifteen LeetCode problems, written the way you'd write them in PureScript |
+| `leetcode` | twenty-seven LeetCode problems, written the way you'd write them in PureScript: heaps, BFS, union-find, a trie, an LRU cache, sorting records, DP over arrays and strings, bit tricks |
 | `sweep` | one program that times about a hundred small sections (arrays, maps, strings, ST, folds, effects) at n and 10 n |
 
 Each suite has `src` (PureScript), `go` (the hand-written Go) and a `spago.yaml`.

@@ -21,7 +21,8 @@
             "prelude",
             "st",
             "strings",
-            "tuples"
+            "tuples",
+            "unfoldable"
           ]
         },
         "test": {

@@ -147,6 +147,18 @@ leetcode = programSuite "leetcode" "LC"
   , { name: "minimum-height-trees", module: "MinimumHeightTrees", goPackage: "minimum-height-trees", argument: "8" }
   , { name: "longer-segments", module: "LongerSegments", goPackage: "longer-segments", argument: "1000" }
   , { name: "count-substrings-one-diff", module: "OneLetterDifferences", goPackage: "count-substrings-one-diff", argument: "160" }
+  , { name: "network-delay-time", module: "NetworkDelayTime", goPackage: "network-delay-time", argument: "4" }
+  , { name: "word-ladder", module: "WordLadder", goPackage: "word-ladder", argument: "60" }
+  , { name: "connected-components", module: "ConnectedComponents", goPackage: "connected-components", argument: "10" }
+  , { name: "prefix-scores", module: "PrefixScores", goPackage: "prefix-scores", argument: "3" }
+  , { name: "sliding-window-maximum", module: "SlidingWindowMaximum", goPackage: "sliding-window-maximum", argument: "30" }
+  , { name: "longest-increasing-subsequence", module: "LongestIncreasingSubsequence", goPackage: "longest-increasing-subsequence", argument: "10" }
+  , { name: "coin-change", module: "CoinChange", goPackage: "coin-change", argument: "200" }
+  , { name: "lru-cache", module: "LruCache", goPackage: "lru-cache", argument: "2000000" }
+  , { name: "top-k-frequent-words", module: "TopKFrequentWords", goPackage: "top-k-frequent-words", argument: "10" }
+  , { name: "merge-intervals", module: "MergeIntervals", goPackage: "merge-intervals", argument: "10" }
+  , { name: "wildcard-matching", module: "WildcardMatching", goPackage: "wildcard-matching", argument: "24" }
+  , { name: "total-hamming-distance", module: "TotalHammingDistance", goPackage: "total-hamming-distance", argument: "300" }
   ]
 
 -- | Builds both programs of each case, checks they print the same, and times them with hyperfine.
