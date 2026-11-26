@@ -5,7 +5,7 @@ import Prelude
 
 import Control.Monad.ST (ST)
 import Data.Array as Array
-import Data.Array.Indexed (toInt)
+import Data.Array.Indexed (Index, toInt)
 import Data.Array.ST.Indexed (Fixed, index, indices, read, withArray, write)
 import Data.Foldable (foldl, for_, sum)
 import Data.Int.Bits (shr, (.&.))
@@ -28,4 +28,5 @@ countBits n = withArray fillFromHalves (Array.replicate (n + 1) 0)
     for_ (index (toInt number `shr` 1) counts) \half -> do
       bitsOfHalf <- read half counts
       write number (bitsOfHalf + lowestBit number) counts
+  lowestBit :: forall s. Index s -> Int
   lowestBit number = toInt number .&. 1
