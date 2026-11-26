@@ -23,7 +23,7 @@ import Data.Traversable (for)
 import Data.Tuple.Nested ((/\))
 import Foreign.Object as Object
 import Script.Baseline (Verdict(..), judge, readBaseline, verdictLabel, writeBaseline)
-import Script.Environment (envOr, setEnvUnlessSet)
+import Script.Environment (envOr, setEnv, setEnvUnlessSet)
 import Script.Files (changeDirectory, copyTree, scriptDirectory)
 import Script.Hyperfine (defaultBenchmark, hyperfine)
 import Script.Statistics (median, percentOf)
@@ -65,6 +65,8 @@ useTheBenchmarkToolchain :: forall r. Om r () Unit
 useTheBenchmarkToolchain = do
   _ <- setEnvUnlessSet "GOTOOLCHAIN" "go1.27.4"
   _ <- setEnvUnlessSet "GOEXPERIMENT" "simd"
+  benchRuntime <- envOr "BENCH_IRIS_GO" ""
+  when (benchRuntime /= "") (setEnv "IRIS_GO" benchRuntime)
   runtime <- envOr "IRIS_GO" "the published iris-go"
   log ("iris-go: " <> runtime)
 
@@ -269,7 +271,7 @@ summarise goRuns irisRuns = Array.mapMaybe summariseKey keys
 -- | wrote in gen/<suite>/<name> and the program in bin/<suite>/iris-<name>.
 buildWithIris :: forall r. String -> String -> String -> Om r () FilePath
 buildWithIris suite entryModule name = do
-  iris <- envOr "IRIS" "iris"
+  iris <- envOr "IRIS" "iris" >>= envOr "BENCH_IRIS"
   built <- x iris [ "go", "-p", suite <> "-bench", "--entry", entryModule <> ".main" ]
   let generated = ".spago" / "go" / (suite <> "-bench") / "module"
   removeDir ("gen" / suite / name)

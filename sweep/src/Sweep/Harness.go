@@ -38,6 +38,6 @@ func MeasureEffect[A any](effect func() A) A {
 	return result
 }
 
-func Report(name string, size int32, digest int32) {
+func Report(name string, size int, digest int) {
 	fmt.Printf("%s\t%d\t%d\t%d\t%d\t%d\n", name, size, lastNanos, lastMallocs, lastBytes, digest)
 }

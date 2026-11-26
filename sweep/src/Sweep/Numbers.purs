@@ -39,9 +39,10 @@ xorshiftTimes state remaining
   | otherwise = xorshiftTimes (nextState state) (remaining - 1)
   where
   nextState x0 = do
-    let x1 = x0 `xor` (x0 `shl` 13)
+    let x1 = low32Bits (x0 `xor` (x0 `shl` 13))
     let x2 = x1 `xor` (x1 `zshr` 17)
-    x2 `xor` (x2 `shl` 5)
+    low32Bits (x2 `xor` (x2 `shl` 5))
+  low32Bits x = (x `shl` 32) `zshr` 32
 
 populationCount :: Int -> Int
 populationCount 0 = 0
