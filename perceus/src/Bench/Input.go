@@ -5,7 +5,7 @@ import (
 	"strconv"
 )
 
-func InputSize(fallback int32) int32 {
+func InputSize(fallback int) int {
 	if len(os.Args) < 2 {
 		return fallback
 	}
@@ -13,5 +13,5 @@ func InputSize(fallback int32) int32 {
 	if err != nil {
 		return fallback
 	}
-	return int32(n)
+	return n
 }
