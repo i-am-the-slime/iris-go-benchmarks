@@ -2,6 +2,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 
 	"leetcode/random"
@@ -57,7 +58,7 @@ func randomTree(seed int) [][]int {
 }
 
 func main() {
-	fmt.Println(findMinHeightTrees(4, [][]int{{1, 0}, {1, 2}, {1, 3}}), findMinHeightTrees(6, [][]int{{3, 0}, {3, 1}, {3, 2}, {3, 4}, {5, 4}}))
+	printLikePureScript([][]int{findMinHeightTrees(4, [][]int{{1, 0}, {1, 2}, {1, 3}}), findMinHeightTrees(6, [][]int{{3, 0}, {3, 1}, {3, 2}, {3, 4}, {5, 4}})})
 	cases := random.Size(6)
 	checksum := 0
 	for c := 1; c <= cases; c++ {
@@ -69,4 +70,10 @@ func main() {
 		checksum = random.ChecksumStep(checksum, len(roots)*1000+sum)
 	}
 	fmt.Println(checksum)
+}
+
+// printLikePureScript prints a sample answer the way PureScript's show does: [2,4,3], not [2 4 3].
+func printLikePureScript(answer any) {
+	shown, _ := json.Marshal(answer)
+	fmt.Println(string(shown))
 }

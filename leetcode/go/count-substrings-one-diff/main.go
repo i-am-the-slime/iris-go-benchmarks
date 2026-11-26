@@ -2,6 +2,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 
 	"leetcode/random"
@@ -40,11 +41,17 @@ func randomWord(seed int) string {
 }
 
 func main() {
-	fmt.Println([]int{countSubstrings("aba", "baba"), countSubstrings("ab", "bb")})
+	printLikePureScript([]int{countSubstrings("aba", "baba"), countSubstrings("ab", "bb")})
 	cases := random.Size(20)
 	checksum := 0
 	for c := 1; c <= cases; c++ {
 		checksum = random.ChecksumStep(checksum, countSubstrings(randomWord(c), randomWord(c+1000)))
 	}
 	fmt.Println(checksum)
+}
+
+// printLikePureScript prints a sample answer the way PureScript's show does: [2,4,3], not [2 4 3].
+func printLikePureScript(answer any) {
+	shown, _ := json.Marshal(answer)
+	fmt.Println(string(shown))
 }

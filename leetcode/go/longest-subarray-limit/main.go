@@ -2,6 +2,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 
 	"leetcode/random"
@@ -34,7 +35,7 @@ func longestSubarray(nums []int, limit int) int {
 }
 
 func main() {
-	fmt.Println([]int{
+	printLikePureScript([]int{
 		longestSubarray([]int{8, 2, 4, 7}, 4),
 		longestSubarray([]int{10, 1, 2, 4, 7, 2}, 5),
 		longestSubarray([]int{4, 2, 2, 2, 4, 4, 2, 2}, 0),
@@ -56,4 +57,10 @@ func randomWalk(seed int) []int {
 		walk[i] = position
 	}
 	return walk
+}
+
+// printLikePureScript prints a sample answer the way PureScript's show does: [2,4,3], not [2 4 3].
+func printLikePureScript(answer any) {
+	shown, _ := json.Marshal(answer)
+	fmt.Println(string(shown))
 }

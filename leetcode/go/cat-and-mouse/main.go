@@ -2,15 +2,16 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 
 	"leetcode/random"
 )
 
 const (
-	draw     = 0
-	mouseWin = 1
-	catWin   = 2
+	draw      = 0
+	mouseWin  = 1
+	catWin    = 2
 	mouseTurn = 0
 	catTurn   = 1
 )
@@ -102,7 +103,7 @@ func randomGraph(seed int) [][]int {
 }
 
 func main() {
-	fmt.Println([]int{
+	printLikePureScript([]int{
 		catMouseGame([][]int{{2, 5}, {3}, {0, 4, 5}, {1, 4, 5}, {2, 3}, {0, 2, 3}}),
 		catMouseGame([][]int{{1, 3}, {0}, {3}, {0, 2}}),
 	})
@@ -112,4 +113,10 @@ func main() {
 		checksum = random.ChecksumStep(checksum, catMouseGame(randomGraph(g)))
 	}
 	fmt.Println(checksum)
+}
+
+// printLikePureScript prints a sample answer the way PureScript's show does: [2,4,3], not [2 4 3].
+func printLikePureScript(answer any) {
+	shown, _ := json.Marshal(answer)
+	fmt.Println(string(shown))
 }
