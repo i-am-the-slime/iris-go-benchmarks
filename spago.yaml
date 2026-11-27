@@ -3,6 +3,9 @@ workspace:
     registry: 71.0.0
   extraPackages:
     arrays-indexed:
-      path: ../purescript-arrays-indexed-ws-like
+      git: https://github.com/rowtype-yoga/purescript-arrays-indexed.git
+      ref: v0.3.0
     go-map:
-      path: ../purescript-golang-ws-gomap/packages/go-map
+      git: https://github.com/i-am-the-slime/purescript-go.git
+      ref: v0.5.0
+      subdir: packages/go-map

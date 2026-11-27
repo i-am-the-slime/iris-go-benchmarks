@@ -662,10 +662,13 @@
     },
     "extra_packages": {
       "arrays-indexed": {
-        "path": "../purescript-arrays-indexed-ws-like"
+        "git": "https://github.com/rowtype-yoga/purescript-arrays-indexed.git",
+        "ref": "v0.3.0"
       },
       "go-map": {
-        "path": "../purescript-golang-ws-gomap/packages/go-map"
+        "git": "https://github.com/i-am-the-slime/purescript-go.git",
+        "ref": "v0.5.0",
+        "subdir": "packages/go-map"
       }
     }
   },
@@ -692,8 +695,9 @@
       ]
     },
     "arrays-indexed": {
-      "type": "local",
-      "path": "../purescript-arrays-indexed-ws-like",
+      "type": "git",
+      "url": "https://github.com/rowtype-yoga/purescript-arrays-indexed.git",
+      "rev": "2aa30020870ec08c6dd1ea0d53f5661a87723a6c",
       "dependencies": [
         "arrays",
         "foldable-traversable",
@@ -896,8 +900,10 @@
       ]
     },
     "go-map": {
-      "type": "local",
-      "path": "../purescript-golang-ws-gomap/packages/go-map",
+      "type": "git",
+      "url": "https://github.com/i-am-the-slime/purescript-go.git",
+      "rev": "c82ac40f8affd6b8c8635fdbe32ea5c61e746f69",
+      "subdir": "packages/go-map",
       "dependencies": [
         "effect",
         "maybe",
