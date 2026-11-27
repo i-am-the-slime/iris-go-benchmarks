@@ -7,7 +7,7 @@ import Data.Array as Array
 import Data.Foldable (foldl, maximum)
 import Data.Map (Map)
 import Data.Map as Map
-import Data.Maybe (Maybe(..), fromMaybe)
+import Data.Maybe (Maybe(..), fromMaybe, maybe)
 import Data.Tuple.Nested (type (/\), (/\))
 import Effect (Effect)
 import Effect.Console (log)
@@ -28,21 +28,30 @@ main = do
 type Edge = { from :: Int, to :: Int, weight :: Int }
 
 -- | How long a signal from `source` takes to reach every node, or -1 if some node never hears it.
+-- | Like the Go version, a node goes onto the frontier only when its best known arrival improves.
 networkDelay :: Int -> Int -> Array Edge -> Int
 networkDelay nodeCount source edges = if Map.size arrivals == nodeCount then fromMaybe 0 (maximum arrivals) else -1
   where
-  arrivals = settle (Heap.insert (0 /\ source) Heap.empty) Map.empty
+  arrivals = settle { frontier: Heap.insert (0 /\ source) Heap.empty, best: Map.singleton source 0 }
   outgoing = Map.fromFoldableWith (<>) (edges <#> \edge -> edge.from /\ [ edge ])
 
-  settle :: Heap (Int /\ Int) -> Map Int Int -> Map Int Int
-  settle frontier settled = case Heap.smallest frontier of
-    Nothing -> settled
+  settle :: Search -> Map Int Int
+  settle search = case Heap.smallest search.frontier of
+    Nothing -> search.best
     Just (arrival /\ node)
-      | Map.member node settled -> settle (Heap.withoutSmallest frontier) settled
-      | otherwise -> settle (foldl (sendFrom arrival) (Heap.withoutSmallest frontier) (edgesFrom node)) (Map.insert node arrival settled)
+      | isStale arrival node search.best -> settle search { frontier = Heap.withoutSmallest search.frontier }
+      | otherwise -> settle (foldl (sendFrom arrival) search { frontier = Heap.withoutSmallest search.frontier } (edgesFrom node))
 
-  sendFrom arrival frontier edge = Heap.insert ((arrival + edge.weight) /\ edge.to) frontier
+  sendFrom arrival search edge = do
+    let candidate = arrival + edge.weight
+    if improves candidate edge.to search.best then search { frontier = Heap.insert (candidate /\ edge.to) search.frontier, best = Map.insert edge.to candidate search.best }
+    else search
+
+  isStale arrival node best = maybe false (_ < arrival) (Map.lookup node best)
+  improves candidate node best = maybe true (candidate < _) (Map.lookup node best)
   edgesFrom node = fromMaybe [] (Map.lookup node outgoing)
+
+type Search = { frontier :: Heap (Int /\ Int), best :: Map Int Int }
 
 networkSize :: Int
 networkSize = 100000
