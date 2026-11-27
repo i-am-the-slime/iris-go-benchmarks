@@ -149,6 +149,7 @@ leetcode = programSuite "leetcode" "LC"
   , { name: "count-substrings-one-diff", module: "OneLetterDifferences", goPackage: "count-substrings-one-diff", argument: "160" }
   , { name: "network-delay-time", module: "NetworkDelayTime", goPackage: "network-delay-time", argument: "4" }
   , { name: "network-delay-time-gomap", module: "NetworkDelayTimeGoMap", goPackage: "network-delay-time", argument: "4" }
+  , { name: "network-delay-time-indexed", module: "NetworkDelayTimeIndexed", goPackage: "network-delay-time", argument: "4" }
   , { name: "word-ladder", module: "WordLadder", goPackage: "word-ladder", argument: "60" }
   , { name: "connected-components", module: "ConnectedComponents", goPackage: "connected-components", argument: "10" }
   , { name: "prefix-scores", module: "PrefixScores", goPackage: "prefix-scores", argument: "3" }
