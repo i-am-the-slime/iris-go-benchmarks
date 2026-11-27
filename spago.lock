@@ -12,6 +12,7 @@
             "effect",
             "foldable-traversable",
             "foreign-object",
+            "go-map",
             "integers",
             "maybe",
             "newtype",
@@ -663,6 +664,9 @@
       "arrays-indexed": {
         "git": "https://github.com/rowtype-yoga/purescript-arrays-indexed.git",
         "ref": "v0.1.0"
+      },
+      "go-map": {
+        "path": "../purescript-golang-ws-gomap/packages/go-map"
       }
     }
   },
@@ -891,6 +895,16 @@
         "tailrec",
         "tuples",
         "unfoldable"
+      ]
+    },
+    "go-map": {
+      "type": "local",
+      "path": "../purescript-golang-ws-gomap/packages/go-map",
+      "dependencies": [
+        "effect",
+        "maybe",
+        "prelude",
+        "tuples"
       ]
     },
     "identity": {

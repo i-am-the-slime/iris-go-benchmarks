@@ -8,6 +8,7 @@ package:
     - effect
     - foldable-traversable
     - foreign-object
+    - go-map
     - integers
     - maybe
     - newtype

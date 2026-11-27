@@ -1,5 +1,5 @@
 -- | 743. Network Delay Time — Dijkstra: settle the closest unsettled node until none is left.
-module LC.NetworkDelayTime (main, networkDelay, Edge) where
+module LC.NetworkDelayTime (main, networkDelay, Edge, randomNetwork, networkSize) where
 
 import Prelude
 
