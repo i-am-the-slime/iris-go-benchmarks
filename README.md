@@ -83,6 +83,7 @@ googoo 0.1.18-go.13 built from main (d199e446) against the released iris-go runt
 | connected-components | 146.89 ms | 117.68 ms | 125 % |
 | prefix-scores | 151.09 ms | 328.50 ms | 46 % |
 | prefix-scores-array | 149.29 ms | 227.63 ms | 66 % |
+| prefix-scores-vect | 165.07 ms | 208.69 ms | 79 % |
 | prefix-scores-record | 150.02 ms | 730.16 ms | 21 % |
 | sliding-window-maximum | 313.41 ms | 298.63 ms | 105 % |
 | longest-increasing-subsequence | 758.82 ms | 689.88 ms | 110 % |
@@ -100,7 +101,8 @@ as the ones above them, written the way the Go twin is: with a `Go.Map` and arra
 `prefix-scores-array`, `prefix-scores-vect` and `prefix-scores-record` are the same trie with each node's
 children in an array of 26 slots, a `Vect 26` and a record of one field per letter. The Go twin
 indexes a `[26]*node`. `prefix-scores` keeps them in a `Map Char`; against a Go twin that uses a
-`map[byte]*node` instead of the array, Iris comes out ahead.
+`map[byte]*node` instead of the array, Iris comes out ahead. The `prefix-scores-vect` row is from googoo
+built from main 0afe3005, the first build that holds a `Vect 26` inline as Go's `[26]*node`.
 
 ### sweep
 
