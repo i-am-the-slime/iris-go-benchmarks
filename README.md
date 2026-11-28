@@ -8,6 +8,7 @@ and a script times both and tells you how close Iris gets.
 | `perceus` | the Perceus paper's programs: nqueens, red-black trees, deriv, cfold, quicksort |
 | `leetcode` | twenty-seven LeetCode problems, written the way you'd write them in PureScript: heaps, BFS, union-find, a trie, an LRU cache, sorting records, DP over arrays and strings, bit tricks |
 | `holdout` | twelve programs of a real-world flavour that Iris was never tuned on: a parser and evaluator, Game of Life, a JSON printer, Dijkstra on a grid, a bank ledger, word counts, a stack VM, a sequence diff, a task scheduler, LZ77 and RLE, n-body, sudoku |
+| `holdout2` | ten more held-out programs, different in kind: an LFU cache, glob matching, a CSV report, Kruskal with union-find, Huffman coding, a rectangle sweep line, a Brainfuck interpreter, a Markov text generator, matrix-chain ordering, a bank queue simulation |
 | `sweep` | one program that times about a hundred small sections (arrays, maps, strings, ST, folds, effects) at n and 10 n |
 
 Each suite has `src` (PureScript), `go` (the hand-written Go) and a `spago.yaml`.

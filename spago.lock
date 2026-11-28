@@ -25,6 +25,31 @@
           "dependencies": []
         }
       },
+      "holdout2-bench": {
+        "path": "holdout2",
+        "core": {
+          "dependencies": [
+            "arrays",
+            "console",
+            "effect",
+            "foldable-traversable",
+            "integers",
+            "maybe",
+            "numbers",
+            "ordered-collections",
+            "orders",
+            "prelude",
+            "st",
+            "strings",
+            "tailrec",
+            "tuples",
+            "unfoldable"
+          ]
+        },
+        "test": {
+          "dependencies": []
+        }
+      },
       "leetcode-bench": {
         "path": "leetcode",
         "core": {

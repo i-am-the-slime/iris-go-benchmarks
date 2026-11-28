@@ -4,7 +4,7 @@
 -- | judged against baselines/<suite>.json, and a regression or a program whose output differs
 -- | from its Go twin makes the script exit with 1.
 -- |
--- |   gogogo scripts/bench.purs <perceus|leetcode|holdout|sweep|all> [--runs N] [--save-baseline] [name...]
+-- |   gogogo scripts/bench.purs <perceus|leetcode|holdout|holdout2|sweep|all> [--runs N] [--save-baseline] [name...]
 -- |
 -- | `IRIS` names the iris binary, `IRIS_GO` a local iris-go checkout to build against.
 module Bench where
@@ -57,8 +57,8 @@ parseOptions given = case Array.uncons given of
 
 suitesFor :: String -> Array Suite
 suitesFor = case _ of
-  "all" -> [ perceus, leetcode, holdout, sweep ]
-  name -> Array.filter (\suite -> suite.name == name) [ perceus, leetcode, holdout, sweep ]
+  "all" -> [ perceus, leetcode, holdout, holdout2, sweep ]
+  name -> Array.filter (\suite -> suite.name == name) [ perceus, leetcode, holdout, holdout2, sweep ]
 
 -- | Go 1.27 with SIMD, as the Go that Iris writes wants it.
 useTheBenchmarkToolchain :: forall r. Om r () Unit
@@ -182,6 +182,21 @@ holdout = programSuite "holdout" "Holdout"
   , { name: "compression", module: "Compression", goPackage: "compression", argument: "20000" }
   , { name: "n-body", module: "NBody", goPackage: "n-body", argument: "6000000" }
   , { name: "sudoku", module: "Sudoku", goPackage: "sudoku", argument: "2000" }
+  ]
+
+-- | Ten more programs the compiler was never tuned on, unlike the first ones in kind.
+holdout2 :: Suite
+holdout2 = programSuite "holdout2" "Holdout2"
+  [ { name: "lfu-cache", module: "LfuCache", goPackage: "lfu-cache", argument: "600000" }
+  , { name: "glob-matcher", module: "GlobMatcher", goPackage: "glob-matcher", argument: "300000" }
+  , { name: "csv-report", module: "CsvReport", goPackage: "csv-report", argument: "400000" }
+  , { name: "union-find", module: "UnionFind", goPackage: "union-find", argument: "300000" }
+  , { name: "huffman", module: "Huffman", goPackage: "huffman", argument: "3000000" }
+  , { name: "rectangle-sweep", module: "RectangleSweep", goPackage: "rectangle-sweep", argument: "80000" }
+  , { name: "brainfuck", module: "Brainfuck", goPackage: "brainfuck", argument: "25000" }
+  , { name: "markov-text", module: "MarkovText", goPackage: "markov-text", argument: "450000" }
+  , { name: "matrix-chain", module: "MatrixChain", goPackage: "matrix-chain", argument: "900" }
+  , { name: "bank-queue", module: "BankQueue", goPackage: "bank-queue", argument: "1500000" }
   ]
 
 -- | Builds both programs of each case, checks they print the same, and times them with hyperfine.
