@@ -1,0 +1,17 @@
+package:
+  name: holdout-bench
+  dependencies:
+    - arrays
+    - console
+    - effect
+    - foldable-traversable
+    - integers
+    - maybe
+    - numbers
+    - ordered-collections
+    - prelude
+    - st
+    - strings
+    - tuples
+    - unfoldable
+    - orders

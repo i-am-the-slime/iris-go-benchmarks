@@ -4,7 +4,7 @@
 -- | judged against baselines/<suite>.json, and a regression or a program whose output differs
 -- | from its Go twin makes the script exit with 1.
 -- |
--- |   gogogo scripts/bench.purs <perceus|leetcode|sweep|all> [--runs N] [--save-baseline] [name...]
+-- |   gogogo scripts/bench.purs <perceus|leetcode|holdout|sweep|all> [--runs N] [--save-baseline] [name...]
 -- |
 -- | `IRIS` names the iris binary, `IRIS_GO` a local iris-go checkout to build against.
 module Bench where
@@ -57,8 +57,8 @@ parseOptions given = case Array.uncons given of
 
 suitesFor :: String -> Array Suite
 suitesFor = case _ of
-  "all" -> [ perceus, leetcode, sweep ]
-  name -> Array.filter (\suite -> suite.name == name) [ perceus, leetcode, sweep ]
+  "all" -> [ perceus, leetcode, holdout, sweep ]
+  name -> Array.filter (\suite -> suite.name == name) [ perceus, leetcode, holdout, sweep ]
 
 -- | Go 1.27 with SIMD, as the Go that Iris writes wants it.
 useTheBenchmarkToolchain :: forall r. Om r () Unit
@@ -165,6 +165,23 @@ leetcode = programSuite "leetcode" "LC"
   , { name: "merge-intervals", module: "MergeIntervals", goPackage: "merge-intervals", argument: "10" }
   , { name: "wildcard-matching", module: "WildcardMatching", goPackage: "wildcard-matching", argument: "24" }
   , { name: "total-hamming-distance", module: "TotalHammingDistance", goPackage: "total-hamming-distance", argument: "300" }
+  ]
+
+-- | Programs of a real-world flavour that the compiler was never tuned on.
+holdout :: Suite
+holdout = programSuite "holdout" "Holdout"
+  [ { name: "expression-evaluator", module: "ExpressionEvaluator", goPackage: "expression-evaluator", argument: "200000" }
+  , { name: "game-of-life", module: "GameOfLife", goPackage: "game-of-life", argument: "300" }
+  , { name: "json-printer", module: "JsonPrinter", goPackage: "json-printer", argument: "20000" }
+  , { name: "grid-dijkstra", module: "GridDijkstra", goPackage: "grid-dijkstra", argument: "40" }
+  , { name: "ledger", module: "Ledger", goPackage: "ledger", argument: "4000000" }
+  , { name: "word-frequency", module: "WordFrequency", goPackage: "word-frequency", argument: "300000" }
+  , { name: "stack-machine", module: "StackMachine", goPackage: "stack-machine", argument: "50000" }
+  , { name: "sequence-diff", module: "SequenceDiff", goPackage: "sequence-diff", argument: "30" }
+  , { name: "task-scheduler", module: "TaskScheduler", goPackage: "task-scheduler", argument: "200000" }
+  , { name: "compression", module: "Compression", goPackage: "compression", argument: "20000" }
+  , { name: "n-body", module: "NBody", goPackage: "n-body", argument: "6000000" }
+  , { name: "sudoku", module: "Sudoku", goPackage: "sudoku", argument: "2000" }
   ]
 
 -- | Builds both programs of each case, checks they print the same, and times them with hyperfine.

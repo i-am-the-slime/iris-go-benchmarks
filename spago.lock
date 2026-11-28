@@ -1,6 +1,30 @@
 {
   "workspace": {
     "packages": {
+      "holdout-bench": {
+        "path": "holdout",
+        "core": {
+          "dependencies": [
+            "arrays",
+            "console",
+            "effect",
+            "foldable-traversable",
+            "integers",
+            "maybe",
+            "numbers",
+            "ordered-collections",
+            "orders",
+            "prelude",
+            "st",
+            "strings",
+            "tuples",
+            "unfoldable"
+          ]
+        },
+        "test": {
+          "dependencies": []
+        }
+      },
       "leetcode-bench": {
         "path": "leetcode",
         "core": {
