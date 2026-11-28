@@ -3,6 +3,7 @@ package main
 import (
 	"strconv"
 	"strings"
+	"unicode/utf16"
 	"unicode/utf8"
 )
 
@@ -58,7 +59,7 @@ func stringSections() {
 	section("string.length-codeunits", 100000, words, func(ws []string) int {
 		total := 0
 		for _, w := range ws {
-			total += len(w)
+			total += utf16Length(w)
 		}
 		return total
 	}, identity)
@@ -144,7 +145,7 @@ func stringSections() {
 	section("string.take-drop-codeunits", 100000, words, func(ws []string) []string {
 		out := make([]string, len(ws))
 		for i, w := range ws {
-			out[i] = w[:min(2, len(w))] + w[min(3, len(w)):]
+			out[i] = w[:utf16Offset(w, 2)] + w[utf16Offset(w, 3):]
 		}
 		return out
 	}, digestStrings)
@@ -246,4 +247,33 @@ func stringSections() {
 		}
 		return count
 	}, identity)
+}
+
+// utf16Length counts the UTF-16 code units in s with one pass over its bytes:
+// every byte that starts a character is one unit, and the lead byte of a
+// four-byte sequence is one more, for the second half of its surrogate pair.
+func utf16Length(s string) int {
+	units := 0
+	for i := 0; i < len(s); i++ {
+		b := s[i]
+		if b&0xC0 != 0x80 {
+			units++
+		}
+		if b >= 0xF0 {
+			units++
+		}
+	}
+	return units
+}
+
+// utf16Offset is the byte offset of the first character after the first units
+// UTF-16 code units of s.
+func utf16Offset(s string, units int) int {
+	for i, r := range s {
+		if units <= 0 {
+			return i
+		}
+		units -= utf16.RuneLen(r)
+	}
+	return len(s)
 }

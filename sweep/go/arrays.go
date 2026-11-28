@@ -271,15 +271,7 @@ func arraySections() {
 		return out
 	}, digestInts)
 	section("array.nubBy", 100000, numbers, func(xs []int) []int {
-		seen := map[int]bool{}
-		var out []int
-		for _, x := range xs {
-			if !seen[x%100] {
-				seen[x%100] = true
-				out = append(out, x)
-			}
-		}
-		return out
+		return nubByKey(xs, func(x int) int { return x % 100 })
 	}, digestInts)
 	runLengths := func(xs []int, same func(a, b int) bool) []int {
 		var out []int
@@ -476,4 +468,33 @@ func arraySections() {
 		}
 		return -1
 	}, identity)
+}
+
+// nubByKey keeps the first element of each key when all it may do with keys is
+// order them, as `nubBy (comparing key)` does: sort the positions by key, keep
+// the first of each run of equal keys, and put the survivors back in order.
+func nubByKey[T any, K cmp.Ordered](xs []T, key func(T) K) []T {
+	type keyed struct {
+		key      K
+		position int
+	}
+	sorted := make([]keyed, len(xs))
+	for i, x := range xs {
+		sorted[i] = keyed{key(x), i}
+	}
+	slices.SortFunc(sorted, func(a, b keyed) int {
+		return cmp.Or(cmp.Compare(a.key, b.key), cmp.Compare(a.position, b.position))
+	})
+	var firsts []int
+	for i, k := range sorted {
+		if i == 0 || sorted[i-1].key != k.key {
+			firsts = append(firsts, k.position)
+		}
+	}
+	slices.Sort(firsts)
+	out := make([]T, len(firsts))
+	for i, p := range firsts {
+		out[i] = xs[p]
+	}
+	return out
 }

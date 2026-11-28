@@ -101,3 +101,13 @@ as the ones above them, written the way the Go twin is: with a `Go.Map` and arra
 
 `simd.dot-number` and `simd.sum-squares-number` print different last digits from Go because Go
 fuses the multiply-adds (FMA), so don't worry about their `DIFFERS`.
+
+A few sections lose for reasons that aren't the compiler's code:
+
+- `map.delete-int` and `set.delete-int`: the Go twin deletes straight out of its input, like you
+  would with a map you're done with. Iris copies the map first, because the harness hands the work
+  to a foreign `measure` as a closure, and Iris can't know that closure only runs once. In a normal
+  program the map would be deleted from in place.
+- `array.insert-sorted`: `Array.insert` finds the spot with a linear scan, the Go twin uses
+  `slices.BinarySearch`. Both still shift the tail over, so it's the same O(n²), just a slower
+  scan. `Data.Array` has no binary-search insert to use instead.
