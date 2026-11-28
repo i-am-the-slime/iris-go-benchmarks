@@ -325,13 +325,13 @@ func arraySections() {
 	}, digestTwo)
 	spanBelow := func(xs []int) two {
 		i := 0
-		for i < len(xs) && xs[i] < 999 {
+		for i < len(xs) && xs[i] < 500 {
 			i++
 		}
 		return two{xs[:i], xs[i:]}
 	}
-	section("array.span", 100000, numbers, spanBelow, digestTwo)
-	section("array.takeWhile-dropWhile", 100000, numbers, spanBelow, digestTwo)
+	section("array.span", 100000, sortedNumbers, spanBelow, digestTwo)
+	section("array.takeWhile-dropWhile", 100000, sortedNumbers, spanBelow, digestTwo)
 	section("array.find", 100000, numbers, func(xs []int) []int {
 		out := make([]int, 0, 20)
 		for target := 1000; target <= 1019; target++ {

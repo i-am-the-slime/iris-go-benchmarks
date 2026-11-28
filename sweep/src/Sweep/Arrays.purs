@@ -55,8 +55,8 @@ sections = do
   section "array.groupBy" 100000 sortedNumbers (map NonEmptyArray.length <<< Array.groupBy sameTen) digestInts
   section "array.slice-windows" 100000 numbers sumOfWindows identity
   section "array.take-drop" 100000 numbers takeAndDropHalf \(front /\ back) -> digestInts front + digestInts back
-  section "array.span" 100000 numbers (Array.span (_ < 999)) \{ init, rest } -> digestInts init + digestInts rest
-  section "array.takeWhile-dropWhile" 100000 numbers (\all -> Array.takeWhile (_ < 999) all /\ Array.dropWhile (_ < 999) all) \(front /\ back) -> digestInts front + digestInts back
+  section "array.span" 100000 sortedNumbers (Array.span (_ < 500)) \{ init, rest } -> digestInts init + digestInts rest
+  section "array.takeWhile-dropWhile" 100000 sortedNumbers (\all -> Array.takeWhile (_ < 500) all /\ Array.dropWhile (_ < 500) all) \(front /\ back) -> digestInts front + digestInts back
   section "array.find" 100000 numbers findEachTarget digestInts
   section "array.findIndex" 100000 numbers findIndexOfEachTarget digestInts
   section "array.elem" 100000 numbers countPresentTargets identity
