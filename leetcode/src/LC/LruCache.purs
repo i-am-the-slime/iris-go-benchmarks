@@ -1,6 +1,6 @@
 -- | 146. LRU Cache — the entries by key, and their keys by when they were last used, so the
 -- | least recently used one is the smallest time.
-module LC.LruCache (main, emptyCache, get, put, Cache, Entry) where
+module LC.LruCache (main, emptyCache, get, put, Cache, Entry, Operation(..), randomOperations) where
 
 import Prelude
 

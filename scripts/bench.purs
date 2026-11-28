@@ -157,6 +157,7 @@ leetcode = programSuite "leetcode" "LC"
   , { name: "longest-increasing-subsequence", module: "LongestIncreasingSubsequence", goPackage: "longest-increasing-subsequence", argument: "10" }
   , { name: "coin-change", module: "CoinChange", goPackage: "coin-change", argument: "200" }
   , { name: "lru-cache", module: "LruCache", goPackage: "lru-cache", argument: "2000000" }
+  , { name: "lru-cache-st", module: "LruCacheST", goPackage: "lru-cache", argument: "2000000" }
   , { name: "top-k-frequent-words", module: "TopKFrequentWords", goPackage: "top-k-frequent-words", argument: "10" }
   , { name: "merge-intervals", module: "MergeIntervals", goPackage: "merge-intervals", argument: "10" }
   , { name: "wildcard-matching", module: "WildcardMatching", goPackage: "wildcard-matching", argument: "24" }
