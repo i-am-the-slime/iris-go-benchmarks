@@ -1,6 +1,6 @@
 -- | 2416. Sum of Prefix Scores of Strings — a trie that counts the words passing through each
 -- | node; a word's score is the sum of those counts along its path.
-module LC.PrefixScores (main, prefixScores) where
+module LC.PrefixScores (main, prefixScores, randomWords) where
 
 import Prelude
 

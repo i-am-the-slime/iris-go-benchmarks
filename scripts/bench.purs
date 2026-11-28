@@ -153,6 +153,7 @@ leetcode = programSuite "leetcode" "LC"
   , { name: "word-ladder", module: "WordLadder", goPackage: "word-ladder", argument: "60" }
   , { name: "connected-components", module: "ConnectedComponents", goPackage: "connected-components", argument: "10" }
   , { name: "prefix-scores", module: "PrefixScores", goPackage: "prefix-scores", argument: "3" }
+  , { name: "prefix-scores-array", module: "PrefixScoresArray", goPackage: "prefix-scores", argument: "3" }
   , { name: "sliding-window-maximum", module: "SlidingWindowMaximum", goPackage: "sliding-window-maximum", argument: "30" }
   , { name: "longest-increasing-subsequence", module: "LongestIncreasingSubsequence", goPackage: "longest-increasing-subsequence", argument: "10" }
   , { name: "coin-change", module: "CoinChange", goPackage: "coin-change", argument: "200" }
