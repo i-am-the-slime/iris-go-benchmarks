@@ -66,7 +66,7 @@ func mapSections() {
 	type twoSets struct{ left, right map[int]struct{} }
 
 	section("map.insert-int", 10000, keys, func(ks []int) map[int]int {
-		m := map[int]int{}
+		m := make(map[int]int, len(ks))
 		for _, k := range ks {
 			m[k] = k
 		}
@@ -172,7 +172,7 @@ func mapSections() {
 		return sizes
 	}, digestInts)
 	section("map.insert-tuple-key", 10000, keys, func(ks []int) map[[2]int]int {
-		m := map[[2]int]int{}
+		m := make(map[[2]int]int, len(ks))
 		for _, k := range ks {
 			m[[2]int{k % 300, k / 300}] = k
 		}
@@ -185,7 +185,7 @@ func mapSections() {
 		return checksumStep(len(m), total)
 	})
 	section("map.insert-string", 10000, words, func(ws []string) map[string]int {
-		m := map[string]int{}
+		m := make(map[string]int, len(ws))
 		for _, w := range ws {
 			m[w] = 1
 		}
@@ -215,7 +215,7 @@ func mapSections() {
 		return m
 	}, digestStringMap)
 	section("set.insert-int", 10000, keys, func(ks []int) map[int]struct{} {
-		s := map[int]struct{}{}
+		s := make(map[int]struct{}, len(ks))
 		for _, k := range ks {
 			s[k] = struct{}{}
 		}
@@ -249,7 +249,7 @@ func mapSections() {
 		return s
 	}, digestIntSet)
 	section("set.insert-string", 10000, words, func(ws []string) map[string]struct{} {
-		s := map[string]struct{}{}
+		s := make(map[string]struct{}, len(ws))
 		for _, w := range ws {
 			s[w] = struct{}{}
 		}
@@ -268,7 +268,7 @@ func mapSections() {
 	}, identity)
 	section("set.fromFoldable-string", 10000, words, stringSetOf, digestStringSet)
 	section("object.insert", 2000, words, func(ws []string) map[string]int {
-		m := map[string]int{}
+		m := make(map[string]int, len(ws))
 		for _, w := range ws {
 			m[w] = 1
 		}
