@@ -24,7 +24,7 @@ import Data.Tuple.Nested ((/\))
 import Foreign.Object as Object
 import Script.Baseline (Verdict(..), judge, readBaseline, verdictLabel, writeBaseline)
 import Script.Environment (envOr, setEnv, setEnvUnlessSet)
-import Script.Files (changeDirectory, copyTree, scriptDirectory)
+import Script.Files (changeDirectory, scriptDirectory)
 import Script.Hyperfine (defaultBenchmark, hyperfine)
 import Script.Statistics (median, percentOf)
 import Script.Table (markdownTable)
@@ -282,22 +282,21 @@ summarise goRuns irisRuns = Array.mapMaybe summariseKey keys
 ------------------------------------------------------------------------------------------------
 -- Building
 
--- | Compiles the entry point of a suite's PureScript to a Go program with Iris, keeps the Go it
--- | wrote in gen/<suite>/<name> and the program in bin/<suite>/iris-<name>.
+-- | Compiles the entry point of a suite's PureScript to Go with Iris, straight into
+-- | gen/<suite>/<name>, and builds the program there into bin/<suite>/iris-<name>. Each entry
+-- | has a directory of its own, so benchmarks running at the same time never share one.
 buildWithIris :: forall r. String -> String -> String -> Om r () FilePath
 buildWithIris suite entryModule name = do
   iris <- envOr "IRIS" "iris" >>= envOr "BENCH_IRIS"
-  built <- x iris [ "go", "-p", suite <> "-bench", "--entry", entryModule <> ".main" ]
-  let generated = ".spago" / "go" / (suite <> "-bench") / "module"
-  removeDir ("gen" / suite / name)
-  copyTree generated ("gen" / suite / name)
+  root <- cwd # liftEffect
+  removeDir generated
+  x_ iris [ "go", "-p", suite <> "-bench", "--entry", entryModule <> ".main", generated ]
   mkdirp ("bin" / suite)
-  let binary = "bin" / suite / ("iris-" <> name)
-  copyFile (lastLine built) binary
-  x_ "chmod" [ "+x", binary ]
+  let binary = root / "bin" / suite / ("iris-" <> name)
+  _ <- xWith "go" [ "build", "-o", binary, "." ] (_ { cwd = Just generated })
   pure binary
   where
-  lastLine = fromMaybe "" <<< Array.last <<< linesOf
+  generated = "gen" / suite / name
 
 -- | Builds a package of a suite's hand-written Go into bin/<suite>/go-<name>.
 buildGo :: forall r. String -> String -> String -> Om r () FilePath
