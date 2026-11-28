@@ -6,6 +6,7 @@ package:
     - console
     - control
     - effect
+    - fast-vect
     - foldable-traversable
     - foreign-object
     - go-map
