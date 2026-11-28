@@ -133,6 +133,26 @@ two sides differ in more than style:
 - `grid-dijkstra`, `task-scheduler`: the Go twins use `container/heap`, the PureScript a `Set`.
 - `ledger`, `word-frequency`: Go counts in a hash map, the PureScript in a `Map String`.
 
+### holdout2
+
+| benchmark | Go | Iris | Go÷Iris |
+| --- | ---: | ---: | ---: |
+| lfu-cache | 162.41 ms | 238.20 ms | 68 % |
+| glob-matcher | 171.76 ms | 294.64 ms | 58 % |
+| csv-report | 119.45 ms | 138.88 ms | 86 % |
+| union-find | 110.84 ms | 58.27 ms | 190 % |
+| huffman | 142.56 ms | 162.12 ms | 88 % |
+| rectangle-sweep | 103.34 ms | 710.20 ms | 15 % |
+| brainfuck | 146.19 ms | 2.162 s | 7 % |
+| markov-text | 128.15 ms | 264.65 ms | 48 % |
+| matrix-chain | 192.09 ms | 742.75 ms | 26 % |
+| bank-queue | 149.54 ms | 732.87 ms | 20 % |
+
+Ten more programs written without looking at the compiler, measured once, `--runs 5`, with the
+same googoo. Nothing has been tuned on these yet. `lfu-cache`, `huffman` and `bank-queue` keep
+their queue in a `Map` or `Set` where the Go twins use `container/heap`, and `rectangle-sweep` keeps
+the crossed rectangles in a `Set` where Go uses a sorted slice.
+
 ### sweep
 
 398 rows, every section at n and 10 n. The median is 100 %, 323 are at or above 90 % and 3 are below 50 %.
