@@ -207,22 +207,11 @@ func effectSections() {
 		}
 		return total
 	}, digestNumber)
-	section("list.cons-reverse", 100000, numbers, func(xs []int) []int {
-		var out []int
-		for _, x := range xs {
-			out = append(out, x)
-		}
-		return out
-	}, digestInts)
-	section("list.foldl", 100000, numbers, sum, identity)
-	section("list.map", 100000, numbers, func(xs []int) []int {
-		out := make([]int, len(xs))
-		for i, x := range xs {
-			out[i] = x * 2
-		}
-		return out
-	}, digestInts)
-	section("list.non-tail-sum", 10000, numbers, sum, identity)
+	list := func(n int) *intList { return listOf(numbers(n)) }
+	section("list.cons-reverse", 100000, numbers, consReverse, listDigest)
+	section("list.foldl", 100000, list, sumListLoop, identity)
+	section("list.map", 100000, list, doubleList, listDigest)
+	section("list.non-tail-sum", 10000, list, sumListRecursive, identity)
 	section("tuple.state-fold", 100000, numbers, func(xs []int) [2]int {
 		older, newer := 0, 0
 		for _, x := range xs {
