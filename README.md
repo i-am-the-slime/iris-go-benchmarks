@@ -39,3 +39,65 @@ program printing something else than its Go twin, makes the script exit with 1.
 
 `IRIS` picks the iris binary, `IRIS_GO` a local iris-go checkout to build against. The Go that
 Iris writes ends up in `gen/`, the programs in `bin/`, if you want to profile them.
+
+## Latest numbers
+
+googoo 0.1.18-go.13 against the released iris-go runtime, on Apple Silicon. Go÷Iris is Go's time
+as a share of Iris's: 100 % is a tie, above it Iris wins.
+
+### perceus
+
+| benchmark | Go | Iris | Go÷Iris |
+| --- | ---: | ---: | ---: |
+| nqueens | 447.59 ms | 456.71 ms | 98 % |
+| rbtree | 2.234 s | 317.68 ms | 703 % |
+| rbtreeck | 2.458 s | 1.300 s | 189 % |
+| deriv | 693.01 ms | 772.47 ms | 90 % |
+| cfold | 304.21 ms | 159.77 ms | 190 % |
+| quicksort10k | 2.94 ms | 2.46 ms | 119 % |
+| quicksort1M | 98.46 ms | 47.89 ms | 206 % |
+
+### leetcode
+
+| benchmark | Go | Iris | Go÷Iris |
+| --- | ---: | ---: | ---: |
+| trapping-rain-water | 238.90 ms | 261.17 ms | 91 % |
+| group-anagrams | 306.66 ms | 402.75 ms | 76 % |
+| longest-substring | 308.43 ms | 201.17 ms | 153 % |
+| meeting-rooms-ii | 717.75 ms | 554.02 ms | 130 % |
+| largest-rectangle | 279.75 ms | 312.22 ms | 90 % |
+| edit-distance | 234.20 ms | 316.92 ms | 74 % |
+| number-of-islands | 237.96 ms | 228.40 ms | 104 % |
+| median-stream | 223.49 ms | 104.46 ms | 214 % |
+| median-two-sorted | 241.32 ms | 316.95 ms | 76 % |
+| counting-bits | 240.42 ms | 218.63 ms | 110 % |
+| longest-subarray-limit | 249.68 ms | 263.07 ms | 95 % |
+| cat-and-mouse | 659.73 ms | 490.98 ms | 134 % |
+| minimum-height-trees | 226.49 ms | 295.37 ms | 77 % |
+| longer-segments | 380.17 ms | 256.38 ms | 148 % |
+| count-substrings-one-diff | 296.17 ms | 482.35 ms | 61 % |
+| network-delay-time | 190.39 ms | 558.66 ms | 34 % |
+| network-delay-time-gomap | 211.94 ms | 281.34 ms | 75 % |
+| network-delay-time-indexed | 167.60 ms | 125.25 ms | 134 % |
+| word-ladder | 253.53 ms | 285.43 ms | 89 % |
+| connected-components | 137.68 ms | 117.26 ms | 117 % |
+| prefix-scores | 134.52 ms | 498.09 ms | 27 % |
+| sliding-window-maximum | 299.67 ms | 294.70 ms | 102 % |
+| longest-increasing-subsequence | 712.43 ms | 669.66 ms | 106 % |
+| coin-change | 188.06 ms | 156.01 ms | 121 % |
+| lru-cache | 82.04 ms | 88.17 ms | 93 % |
+| lru-cache-st | 81.62 ms | 69.41 ms | 118 % |
+| top-k-frequent-words | 168.03 ms | 148.41 ms | 113 % |
+| merge-intervals | 792.06 ms | 720.30 ms | 110 % |
+| wildcard-matching | 300.85 ms | 315.35 ms | 95 % |
+| total-hamming-distance | 132.14 ms | 133.56 ms | 99 % |
+
+`lru-cache-st`, `network-delay-time-gomap` and `network-delay-time-indexed` are the same problems
+as the ones above them, written the way the Go twin is: with a `Go.Map` and arrays.
+
+### sweep
+
+398 rows, every section at n and 10 n. The median is 96 %, 234 are at or above 90 % and 71 are below 50 %.
+
+`simd.dot-number` and `simd.sum-squares-number` print different last digits from Go because Go
+fuses the multiply-adds (FMA), so don't worry about their `DIFFERS`.
