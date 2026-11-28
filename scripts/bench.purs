@@ -155,6 +155,7 @@ leetcode = programSuite "leetcode" "LC"
   , { name: "prefix-scores", module: "PrefixScores", goPackage: "prefix-scores", argument: "3" }
   , { name: "prefix-scores-array", module: "PrefixScoresArray", goPackage: "prefix-scores", argument: "3" }
   , { name: "prefix-scores-vect", module: "PrefixScoresVect", goPackage: "prefix-scores", argument: "3" }
+  , { name: "prefix-scores-record", module: "PrefixScoresRecord", goPackage: "prefix-scores", argument: "3" }
   , { name: "sliding-window-maximum", module: "SlidingWindowMaximum", goPackage: "sliding-window-maximum", argument: "30" }
   , { name: "longest-increasing-subsequence", module: "LongestIncreasingSubsequence", goPackage: "longest-increasing-subsequence", argument: "10" }
   , { name: "coin-change", module: "CoinChange", goPackage: "coin-change", argument: "200" }
