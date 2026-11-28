@@ -43,58 +43,58 @@ Iris writes ends up in `gen/`, the programs in `bin/`, if you want to profile th
 
 ## Latest numbers
 
-googoo 0.1.18-go.13 built from main (d199e446) against the released iris-go runtime, on Apple Silicon,
-10 runs each. Go÷Iris is Go's time as a share of Iris's: 100 % is a tie, above it Iris wins.
+googoo 0.1.18-go.14 against iris-go v0.9.4, on Apple Silicon, 10 runs each. Go÷Iris is Go's time as a
+share of Iris's: 100 % is a tie, above it Iris wins.
 
 ### perceus
 
 | benchmark | Go | Iris | Go÷Iris |
 | --- | ---: | ---: | ---: |
-| nqueens | 473.17 ms | 488.60 ms | 97 % |
-| rbtree | 2.554 s | 334.64 ms | 763 % |
-| rbtreeck | 2.452 s | 1.150 s | 213 % |
-| deriv | 731.20 ms | 807.98 ms | 90 % |
-| cfold | 296.04 ms | 138.79 ms | 213 % |
-| quicksort10k | 2.81 ms | 2.60 ms | 108 % |
-| quicksort1M | 101.93 ms | 49.94 ms | 204 % |
+| nqueens | 434.07 ms | 449.53 ms | 97 % |
+| rbtree | 2.202 s | 315.40 ms | 698 % |
+| rbtreeck | 2.174 s | 1.117 s | 195 % |
+| deriv | 713.61 ms | 810.41 ms | 88 % |
+| cfold | 284.76 ms | 137.73 ms | 207 % |
+| quicksort10k | 2.52 ms | 2.23 ms | 113 % |
+| quicksort1M | 100.65 ms | 50.71 ms | 198 % |
 
 ### leetcode
 
 | benchmark | Go | Iris | Go÷Iris |
 | --- | ---: | ---: | ---: |
-| trapping-rain-water | 244.80 ms | 270.52 ms | 90 % |
-| group-anagrams | 352.54 ms | 469.40 ms | 75 % |
-| longest-substring | 316.26 ms | 206.07 ms | 153 % |
-| meeting-rooms-ii | 398.81 ms | 395.42 ms | 101 % |
-| largest-rectangle | 281.19 ms | 329.18 ms | 85 % |
-| edit-distance | 240.13 ms | 292.12 ms | 82 % |
-| number-of-islands | 235.32 ms | 224.39 ms | 105 % |
-| median-stream | 227.80 ms | 111.06 ms | 205 % |
-| median-two-sorted | 275.11 ms | 361.83 ms | 76 % |
-| counting-bits | 224.05 ms | 211.47 ms | 106 % |
-| longest-subarray-limit | 248.39 ms | 256.66 ms | 97 % |
-| cat-and-mouse | 604.49 ms | 509.55 ms | 119 % |
-| minimum-height-trees | 256.34 ms | 350.50 ms | 73 % |
-| longer-segments | 378.70 ms | 265.17 ms | 143 % |
-| count-substrings-one-diff | 307.42 ms | 501.30 ms | 61 % |
-| network-delay-time | 167.69 ms | 554.10 ms | 30 % |
-| network-delay-time-gomap | 167.27 ms | 253.05 ms | 66 % |
-| network-delay-time-indexed | 168.09 ms | 134.73 ms | 125 % |
-| word-ladder | 262.58 ms | 290.41 ms | 90 % |
-| connected-components | 146.89 ms | 117.68 ms | 125 % |
-| prefix-scores | 151.09 ms | 328.50 ms | 46 % |
-| prefix-scores-array | 149.29 ms | 227.63 ms | 66 % |
-| prefix-scores-vect | 165.07 ms | 208.69 ms | 79 % |
-| prefix-scores-record | 150.02 ms | 730.16 ms | 21 % |
-| sliding-window-maximum | 313.41 ms | 298.63 ms | 105 % |
-| longest-increasing-subsequence | 758.82 ms | 689.88 ms | 110 % |
-| coin-change | 192.13 ms | 141.81 ms | 135 % |
-| lru-cache | 85.12 ms | 91.37 ms | 93 % |
-| lru-cache-st | 85.11 ms | 71.18 ms | 120 % |
-| top-k-frequent-words | 172.35 ms | 200.66 ms | 86 % |
-| merge-intervals | 816.75 ms | 734.07 ms | 111 % |
-| wildcard-matching | 304.29 ms | 319.44 ms | 95 % |
-| total-hamming-distance | 135.34 ms | 139.83 ms | 97 % |
+| trapping-rain-water | 243.46 ms | 270.68 ms | 90 % |
+| group-anagrams | 339.29 ms | 442.65 ms | 77 % |
+| longest-substring | 313.98 ms | 205.84 ms | 153 % |
+| meeting-rooms-ii | 396.29 ms | 390.14 ms | 102 % |
+| largest-rectangle | 275.44 ms | 332.31 ms | 83 % |
+| edit-distance | 238.76 ms | 285.64 ms | 84 % |
+| number-of-islands | 231.48 ms | 216.38 ms | 107 % |
+| median-stream | 226.82 ms | 106.16 ms | 214 % |
+| median-two-sorted | 241.51 ms | 320.76 ms | 75 % |
+| counting-bits | 223.40 ms | 151.49 ms | 147 % |
+| longest-subarray-limit | 241.52 ms | 254.61 ms | 95 % |
+| cat-and-mouse | 596.24 ms | 287.99 ms | 207 % |
+| minimum-height-trees | 246.03 ms | 323.84 ms | 76 % |
+| longer-segments | 362.58 ms | 266.76 ms | 136 % |
+| count-substrings-one-diff | 305.37 ms | 493.76 ms | 62 % |
+| network-delay-time | 164.37 ms | 533.80 ms | 31 % |
+| network-delay-time-gomap | 163.40 ms | 238.21 ms | 69 % |
+| network-delay-time-indexed | 162.66 ms | 124.90 ms | 130 % |
+| word-ladder | 258.66 ms | 288.88 ms | 90 % |
+| connected-components | 139.17 ms | 112.68 ms | 124 % |
+| prefix-scores | 141.11 ms | 313.75 ms | 45 % |
+| prefix-scores-array | 141.25 ms | 215.47 ms | 66 % |
+| prefix-scores-vect | 143.64 ms | 193.74 ms | 74 % |
+| prefix-scores-record | 142.40 ms | 716.09 ms | 20 % |
+| sliding-window-maximum | 315.89 ms | 289.05 ms | 109 % |
+| longest-increasing-subsequence | 739.43 ms | 679.67 ms | 109 % |
+| coin-change | 193.96 ms | 142.10 ms | 136 % |
+| lru-cache | 85.45 ms | 91.45 ms | 93 % |
+| lru-cache-st | 84.64 ms | 70.91 ms | 119 % |
+| top-k-frequent-words | 173.52 ms | 202.30 ms | 86 % |
+| merge-intervals | 829.07 ms | 750.34 ms | 110 % |
+| wildcard-matching | 312.73 ms | 320.38 ms | 98 % |
+| total-hamming-distance | 138.38 ms | 140.19 ms | 99 % |
 
 `lru-cache-st`, `network-delay-time-gomap` and `network-delay-time-indexed` are the same problems
 as the ones above them, written the way the Go twin is: with a `Go.Map` and arrays.
@@ -102,12 +102,39 @@ as the ones above them, written the way the Go twin is: with a `Go.Map` and arra
 `prefix-scores-array`, `prefix-scores-vect` and `prefix-scores-record` are the same trie with each node's
 children in an array of 26 slots, a `Vect 26` and a record of one field per letter. The Go twin
 indexes a `[26]*node`. `prefix-scores` keeps them in a `Map Char`; against a Go twin that uses a
-`map[byte]*node` instead of the array, Iris comes out ahead. The `prefix-scores-vect` row is from googoo
-built from main 0afe3005, the first build that holds a `Vect 26` inline as Go's `[26]*node`.
+`map[byte]*node` instead of the array, Iris comes out ahead.
+
+### holdout
+
+| benchmark | Go | Iris | Go÷Iris |
+| --- | ---: | ---: | ---: |
+| expression-evaluator | 168.53 ms | 376.55 ms | 45 % |
+| game-of-life | 246.59 ms | 249.14 ms | 99 % |
+| json-printer | 173.95 ms | 255.80 ms | 68 % |
+| grid-dijkstra | 149.87 ms | 296.11 ms | 51 % |
+| ledger | 101.14 ms | 3.456 s | 3 % |
+| word-frequency | 210.24 ms | 215.28 ms | 98 % |
+| stack-machine | 171.88 ms | 1.619 s | 11 % |
+| sequence-diff | 154.24 ms | 127.61 ms | 121 % |
+| task-scheduler | 101.77 ms | 569.17 ms | 18 % |
+| compression | 141.20 ms | 170.04 ms | 83 % |
+| n-body | 174.17 ms | 252.28 ms | 69 % |
+| sudoku | 252.46 ms | 507.12 ms | 50 % |
+
+Twelve programs written for this suite without looking at the compiler. Profiling them found several
+of the fixes in go.14, so they are no longer held out; `holdout2` is the next set that is. Where the
+two sides differ in more than style:
+
+- `n-body`: the Go twin updates each pair once for both bodies, the PureScript works every pair out
+  from both sides, so it does twice the force calculations. With the same algorithm they tie.
+- `sudoku`: the Go twin finds candidates with a bitmap and solves by filling in and undoing one
+  grid; the PureScript takes the difference of candidate arrays and copies the grid per guess.
+- `grid-dijkstra`, `task-scheduler`: the Go twins use `container/heap`, the PureScript a `Set`.
+- `ledger`, `word-frequency`: Go counts in a hash map, the PureScript in a `Map String`.
 
 ### sweep
 
-398 rows, every section at n and 10 n. The median is 99.5 %, 296 are at or above 90 % and 3 are below 50 %.
+398 rows, every section at n and 10 n. The median is 100 %, 323 are at or above 90 % and 3 are below 50 %.
 
 `simd.dot-number` and `simd.sum-squares-number` print different last digits from Go because Go
 fuses the multiply-adds (FMA), so don't worry about their `DIFFERS`.
