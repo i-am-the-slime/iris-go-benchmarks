@@ -4,7 +4,7 @@
 -- | judged against baselines/<suite>.json, and a regression or a program whose output differs
 -- | from its Go twin makes the script exit with 1.
 -- |
--- |   gogogo scripts/bench.purs <perceus|leetcode|holdout|holdout2|sweep|all> [--runs N] [--save-baseline] [name...]
+-- |   gogogo scripts/bench.purs <perceus|leetcode|holdout|holdout2|holdout3|sweep|all> [--runs N] [--save-baseline] [name...]
 -- |
 -- | `IRIS` names the iris binary, `IRIS_GO` a local iris-go checkout to build against.
 module Bench where
@@ -57,8 +57,8 @@ parseOptions given = case Array.uncons given of
 
 suitesFor :: String -> Array Suite
 suitesFor = case _ of
-  "all" -> [ perceus, leetcode, holdout, holdout2, sweep ]
-  name -> Array.filter (\suite -> suite.name == name) [ perceus, leetcode, holdout, holdout2, sweep ]
+  "all" -> [ perceus, leetcode, holdout, holdout2, holdout3, sweep ]
+  name -> Array.filter (\suite -> suite.name == name) [ perceus, leetcode, holdout, holdout2, holdout3, sweep ]
 
 -- | Go 1.27 with SIMD, as the Go that Iris writes wants it.
 useTheBenchmarkToolchain :: forall r. Om r () Unit
@@ -198,6 +198,25 @@ holdout2 = programSuite "holdout2" "Holdout2"
   , { name: "markov-text", module: "MarkovText", goPackage: "markov-text", argument: "450000" }
   , { name: "matrix-chain", module: "MatrixChain", goPackage: "matrix-chain", argument: "900" }
   , { name: "bank-queue", module: "BankQueue", goPackage: "bank-queue", argument: "1500000" }
+  ]
+
+-- | Fourteen programs written blind, without looking at the compiler or its output.
+holdout3 :: Suite
+holdout3 = programSuite "holdout3" "Holdout3"
+  [ { name: "calculator", module: "Calculator", goPackage: "calculator", argument: "40000" }
+  , { name: "config-validation", module: "ConfigValidation", goPackage: "config-validation", argument: "500000" }
+  , { name: "todo-reducer", module: "TodoReducer", goPackage: "todo-reducer", argument: "800000" }
+  , { name: "dependency-resolver", module: "DependencyResolver", goPackage: "dependency-resolver", argument: "200000" }
+  , { name: "image-filter", module: "ImageFilter", goPackage: "image-filter", argument: "2600" }
+  , { name: "kmeans", module: "KMeans", goPackage: "kmeans", argument: "500000" }
+  , { name: "bloom-filter", module: "BloomFilter", goPackage: "bloom-filter", argument: "800000" }
+  , { name: "text-justify", module: "TextJustify", goPackage: "text-justify", argument: "30000" }
+  , { name: "order-book", module: "OrderBook", goPackage: "order-book", argument: "3000000" }
+  , { name: "regex-derivatives", module: "RegexDerivatives", goPackage: "regex-derivatives", argument: "20000" }
+  , { name: "pricing-rules", module: "PricingRules", goPackage: "pricing-rules", argument: "1000000" }
+  , { name: "encoding-round-trip", module: "EncodingRoundTrip", goPackage: "encoding-round-trip", argument: "120000" }
+  , { name: "connect-four", module: "ConnectFour", goPackage: "connect-four", argument: "6" }
+  , { name: "calendar-scheduler", module: "CalendarScheduler", goPackage: "calendar-scheduler", argument: "400000" }
   ]
 
 -- | Builds both programs of each case, checks they print the same, and times them with hyperfine.
