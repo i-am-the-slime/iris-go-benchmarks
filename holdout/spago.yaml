@@ -9,6 +9,7 @@ package:
     - maybe
     - numbers
     - ordered-collections
+    - unordered-collections
     - prelude
     - st
     - strings

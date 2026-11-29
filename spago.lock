@@ -18,7 +18,8 @@
             "st",
             "strings",
             "tuples",
-            "unfoldable"
+            "unfoldable",
+            "unordered-collections"
           ]
         },
         "test": {
@@ -1159,6 +1160,16 @@
         "tuples"
       ]
     },
+    "record": {
+      "type": "registry",
+      "version": "4.0.0",
+      "integrity": "sha256-WQ8fqp4X1wTA70J4qUcPW4Z7DCwx6e5KJnT/EuTdWSc=",
+      "dependencies": [
+        "functions",
+        "prelude",
+        "unsafe-coerce"
+      ]
+    },
     "refs": {
       "type": "registry",
       "version": "6.0.0",
@@ -1261,6 +1272,28 @@
         "partial",
         "prelude",
         "tuples"
+      ]
+    },
+    "unordered-collections": {
+      "type": "registry",
+      "version": "3.1.0",
+      "integrity": "sha256-Q8jihSbzZXA57cEDVlwDHsNaDPJHPHkCLXklOn+FhdM=",
+      "dependencies": [
+        "arrays",
+        "either",
+        "enums",
+        "foldable-traversable",
+        "functions",
+        "integers",
+        "lists",
+        "maybe",
+        "newtype",
+        "partial",
+        "prelude",
+        "record",
+        "tuples",
+        "typelevel-prelude",
+        "unfoldable"
       ]
     },
     "unsafe-coerce": {

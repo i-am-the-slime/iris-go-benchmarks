@@ -175,6 +175,7 @@ holdout = programSuite "holdout" "Holdout"
   , { name: "json-printer", module: "JsonPrinter", goPackage: "json-printer", argument: "20000" }
   , { name: "grid-dijkstra", module: "GridDijkstra", goPackage: "grid-dijkstra", argument: "40" }
   , { name: "ledger", module: "Ledger", goPackage: "ledger", argument: "4000000" }
+  , { name: "ledger-hashmap", module: "LedgerHashMap", goPackage: "ledger", argument: "4000000" }
   , { name: "word-frequency", module: "WordFrequency", goPackage: "word-frequency", argument: "300000" }
   , { name: "stack-machine", module: "StackMachine", goPackage: "stack-machine", argument: "50000" }
   , { name: "sequence-diff", module: "SequenceDiff", goPackage: "sequence-diff", argument: "30" }
