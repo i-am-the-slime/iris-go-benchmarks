@@ -40,9 +40,12 @@ randomRows seed count width bound = Array.range 0 (count - 1) <#> row
 
 nextSeed :: Int -> Int
 nextSeed x = do
-  let a = x `xor` (x `shl` 13)
+  let a = low32Bits (x `xor` (x `shl` 13))
   let b = a `xor` (a `zshr` 17)
-  b `xor` (b `shl` 5)
+  low32Bits (b `xor` (b `shl` 5))
+  where
+  -- Keeps the state in `[0, 2^32)` so the stream wraps at 32 bits wherever Int is wider.
+  low32Bits v = (v `shl` 32) `zshr` 32
 
 belowFromSeed :: Int -> Int -> Int
 belowFromSeed bound seed = (seed `zshr` 1) `mod` bound
