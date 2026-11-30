@@ -82,6 +82,37 @@
           "dependencies": []
         }
       },
+      "holdout4-bench": {
+        "path": "holdout4",
+        "core": {
+          "dependencies": [
+            "arrays",
+            "console",
+            "control",
+            "effect",
+            "either",
+            "foldable-traversable",
+            "integers",
+            "maybe",
+            "newtype",
+            "numbers",
+            "ordered-collections",
+            "orders",
+            "prelude",
+            "st",
+            "strings",
+            "tailrec",
+            "transformers",
+            "tuples",
+            "unfoldable",
+            "validation",
+            "variant"
+          ]
+        },
+        "test": {
+          "dependencies": []
+        }
+      },
       "leetcode-bench": {
         "path": "leetcode",
         "core": {

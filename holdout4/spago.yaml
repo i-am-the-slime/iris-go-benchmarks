@@ -1,0 +1,24 @@
+package:
+  name: holdout4-bench
+  dependencies:
+    - arrays
+    - console
+    - control
+    - effect
+    - either
+    - foldable-traversable
+    - integers
+    - maybe
+    - newtype
+    - numbers
+    - ordered-collections
+    - prelude
+    - st
+    - strings
+    - tailrec
+    - transformers
+    - tuples
+    - unfoldable
+    - validation
+    - variant
+    - orders
