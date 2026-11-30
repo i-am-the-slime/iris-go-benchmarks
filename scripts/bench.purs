@@ -5,14 +5,21 @@
 -- | from its Go twin makes the script exit with 1.
 -- |
 -- |   gogogo scripts/bench.purs <perceus|leetcode|holdout|holdout2|holdout3|holdout4|sweep|all> [--runs N] [--save-baseline] [name...]
+-- |   gogogo scripts/bench.purs <services|services-cli|services-servers> [--runs N] [--seconds S] [name...]
 -- |
--- | `IRIS` names the iris binary, `IRIS_GO` a local iris-go checkout to build against.
+-- | The services suites (not in `all`) are the CLIs and servers of services/: the CLIs timed with
+-- | hyperfine on generated inputs, the servers loaded with oha (HTTP) or services/go/drive
+-- | (Connect) for S seconds, Go and Iris in turns, and scored by requests per second.
+-- |
+-- | `IRIS` names the iris binary, `IRIS_GO` a local iris-go checkout to build against. `SERVICES_DIR`
+-- | builds the services from another copy of services/, say one with local library overrides.
 module Bench where
 
 import Script.Prelude
 
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
+import Data.Either (either)
 import Data.Foldable (for_)
 import Data.Int as Int
 import Data.Maybe (fromMaybe, isJust)
@@ -42,23 +49,25 @@ main = run do
 ------------------------------------------------------------------------------------------------
 -- Options
 
-type Options = { suite :: String, runs :: Int, saveBaseline :: Boolean, only :: Array String }
+type Options = { suite :: String, runs :: Int, seconds :: Int, saveBaseline :: Boolean, only :: Array String }
 
 parseOptions :: Array String -> Options
 parseOptions given = case Array.uncons given of
-  Just { head: suite, tail } -> readFlags { suite, runs: 7, saveBaseline: false, only: [] } tail
-  Nothing -> { suite: "all", runs: 7, saveBaseline: false, only: [] }
+  Just { head: suite, tail } -> readFlags { suite, runs: 7, seconds: 10, saveBaseline: false, only: [] } tail
+  Nothing -> { suite: "all", runs: 7, seconds: 10, saveBaseline: false, only: [] }
   where
   readFlags options flags = case Array.uncons flags of
     Nothing -> options
     Just { head: "--runs", tail } -> readFlags options { runs = fromMaybe options.runs (Int.fromString =<< Array.head tail) } (Array.drop 1 tail)
+    Just { head: "--seconds", tail } -> readFlags options { seconds = fromMaybe options.seconds (Int.fromString =<< Array.head tail) } (Array.drop 1 tail)
     Just { head: "--save-baseline", tail } -> readFlags options { saveBaseline = true } tail
     Just { head: name, tail } -> readFlags options { only = Array.snoc options.only name } tail
 
 suitesFor :: String -> Array Suite
 suitesFor = case _ of
   "all" -> [ perceus, leetcode, holdout, holdout2, holdout3, holdout4, sweep ]
-  name -> Array.filter (\suite -> suite.name == name) [ perceus, leetcode, holdout, holdout2, holdout3, holdout4, sweep ]
+  "services" -> [ servicesCli, servicesServers ]
+  name -> Array.filter (\suite -> suite.name == name) [ perceus, leetcode, holdout, holdout2, holdout3, holdout4, sweep, servicesCli, servicesServers ]
 
 -- | Go 1.27 with SIMD, as the Go that Iris writes wants it.
 useTheBenchmarkToolchain :: forall r. Om r () Unit
@@ -352,6 +361,247 @@ summarise goRuns irisRuns = Array.mapMaybe summariseKey keys
     let all = NonEmptyArray.toArray lines
     { nanos: middle (_.nanos <$> all), mallocs: middle (_.mallocs <$> all), bytes: middle (_.bytes <$> all) }
   middle = fromMaybe 0.0 <<< median
+
+------------------------------------------------------------------------------------------------
+-- Services: the CLIs and servers of services/
+
+-- | A CLI on both sides with the same arguments, `{side}` standing for go or iris so each side
+-- | writes files of its own, and standard input from `input` if there is one. `sameFiles` are
+-- | files both write, which must hold the same JSON.
+type CliCase =
+  { name :: String
+  , module :: String
+  , goPackage :: String
+  , arguments :: String
+  , input :: Maybe FilePath
+  , sameFiles :: Array String
+  }
+
+servicesCli :: Suite
+servicesCli =
+  { name: "services-cli"
+  , detailHeaders: [ "peak RSS Go / Iris", "binary Go / Iris", "load" ]
+  , measure
+  }
+  where
+  cases =
+    [ { name: "cli-log-stats", module: "LogStats", goPackage: "cli-log-stats", arguments: "--input - --since 2026-11-30T12:00:00Z", input: Just accessLog, sameFiles: [] }
+    , { name: "cli-log-stats-tuned", module: "LogStatsTuned", goPackage: "cli-log-stats", arguments: "--input - --since 2026-11-30T12:00:00Z", input: Just accessLog, sameFiles: [] }
+    , { name: "cli-json-transform", module: "JsonTransform", goPackage: "cli-json-transform", arguments: "--input " <> orders <> " --output " <> paid <> " --min-total 10000", input: Nothing, sameFiles: [ paid ] }
+    , { name: "cli-startup", module: "Startup", goPackage: "cli-startup", arguments: "--version", input: Nothing, sameFiles: [] }
+    , { name: "cli-tree-scan", module: "TreeScan", goPackage: "cli-tree-scan", arguments: "--root " <> tree, input: Nothing, sameFiles: [] }
+    , { name: "cli-csv-report", module: "CsvReport", goPackage: "cli-csv-report", arguments: "--input " <> sales <> " --since 2026-03-01", input: Nothing, sameFiles: [] }
+    , { name: "cli-csv-report-tuned", module: "CsvReportTuned", goPackage: "cli-csv-report", arguments: "--input - --since 2026-03-01", input: Just sales, sameFiles: [] }
+    , { name: "cli-exec", module: "Exec", goPackage: "cli-exec", arguments: "--count 500", input: Nothing, sameFiles: [] }
+    ]
+  paid = serviceData / "paid-{side}.json"
+
+  measure :: forall r. Options -> Om r () (Array Row)
+  measure options = do
+    makeServiceData
+    buildDriver
+    for (selected options cases) \cli -> do
+      irisBinary <- buildServiceWithIris cli.module cli.name
+      goBinary <- buildGo "services" ("./" <> cli.goPackage) cli.name
+      let goCommand = goBinary <> " " <> substitute [ "{side}" /\ "go" ] cli.arguments
+      let irisCommand = irisBinary <> " " <> substitute [ "{side}" /\ "iris" ] cli.arguments
+      goOutput <- runWithInput goCommand cli.input
+      irisOutput <- runWithInput irisCommand cli.input
+      sameFiles <- for cli.sameFiles \file -> succeeds driver [ "same-json", substitute [ "{side}" /\ "go" ] file, substitute [ "{side}" /\ "iris" ] file ]
+      sizes <- binarySizes goBinary irisBinary
+      load <- loadAverage
+      measured <- hyperfine defaultBenchmark { commands = [ goCommand, irisCommand ], runs = options.runs, input = cli.input }
+      let goSide = medianOf (Array.index measured 0)
+      let irisSide = medianOf (Array.index measured 1)
+      pure
+        { name: cli.name
+        , goSeconds: goSide.seconds
+        , irisSeconds: irisSide.seconds
+        , sameOutput: goOutput == irisOutput && Array.all identity sameFiles
+        , details: [ decimals 0 goSide.mebibytes <> " / " <> decimals 0 irisSide.mebibytes <> " MiB", sizes, load ]
+        }
+
+  runWithInput :: forall r. String -> Maybe FilePath -> Om r () String
+  runWithInput command input = x "sh" [ "-c", command <> maybe "" (" < " <> _) input ]
+  medianOf = maybe { seconds: 0.0, mebibytes: 0.0 } \side -> { seconds: side.medianWallSeconds, mebibytes: side.medianPeakMebibytes }
+
+-- | What oha prints with `--output-format json`, and drive with `-json`, as far as it matters here.
+type LoadResult = { summary :: { requestsPerSec :: Number }, latencyPercentiles :: { p50 :: Number, p99 :: Number } }
+
+-- | A server on both sides, checked by `drive <check>` to answer alike and then loaded once per
+-- | entry of `loads`. Each load is the command that loads one base URL for some seconds and
+-- | prints oha's JSON. `seed` creates that many items on both first.
+type ServerCase =
+  { name :: String
+  , module :: String
+  , goPackage :: String
+  , check :: String
+  , seed :: Int
+  , loads :: Array { name :: String, command :: Int -> String -> Array String }
+  }
+
+servicesServers :: Suite
+servicesServers =
+  { name: "services-servers"
+  , detailHeaders: [ "req/s Go / Iris", "p50 Go / Iris", "p99 Go / Iris", "binary Go / Iris", "load" ]
+  , measure
+  }
+  where
+  cases =
+    [ { name: "http-static", module: "HttpStatic", goPackage: "http-static", check: "check-static", seed: 0, loads: staticLoads }
+    , { name: "http-static-plain", module: "HttpStaticPlain", goPackage: "http-static", check: "check-static", seed: 0, loads: staticLoads }
+    , { name: "http-json-api", module: "HttpJsonApi", goPackage: "http-json-api", check: "check-json-api", seed: 1000, loads: jsonApiLoads }
+    , { name: "connect", module: "PricingServer", goPackage: "connect-service", check: "check-connect", seed: 0, loads: connectLoads }
+    ]
+  staticLoads =
+    [ { name: "plaintext", command: oha [] "/plaintext" }
+    , { name: "json", command: oha [] "/json" }
+    , { name: "echo", command: oha [ "-H", "x-echo: hello there" ] "/echo" }
+    ]
+  jsonApiLoads =
+    [ { name: "get", command: oha [] "/items/500" }
+    , { name: "list", command: oha [] "/items?tag=work&done=false&offset=20&limit=20" }
+    , { name: "update", command: oha [ "-m", "PUT", "-T", "application/json", "-d", """{"title":"Load test","tags":["work","load"],"priority":3,"done":false}""" ] "/items/700" }
+    , { name: "create", command: oha [ "-m", "POST", "-T", "application/json", "-d", """{"title":"Another one","tags":["load"],"priority":2}""" ] "/items" }
+    ]
+  connectLoads =
+    [ { name: "unary", command: drive [ "-rpc", "quote" ] }
+    , { name: "streaming", command: drive [ "-rpc", "price-list", "-entries", "100" ] }
+    , { name: "streaming-8conns", command: drive [ "-rpc", "price-list", "-entries", "100", "-conns", "8" ] }
+    ]
+  oha extra route seconds base = [ "oha", "-z", show seconds <> "s", "-c", "64", "--no-tui", "--output-format", "json" ] <> extra <> [ base <> route ]
+  drive extra seconds base = [ driver, "load-connect", "-url", base, "-c", "64", "-d", show seconds <> "s", "-json" ] <> extra
+
+  measure :: forall r. Options -> Om r () (Array Row)
+  measure options = do
+    buildDriver
+    Array.concat <$> for (selected options cases) (measureServer options)
+
+  measureServer :: forall r. Options -> ServerCase -> Om r () (Array Row)
+  measureServer options server = do
+    irisBinary <- buildServiceWithIris server.module server.name
+    goBinary <- buildGo "services" ("./" <> server.goPackage) server.name
+    sizes <- binarySizes goBinary irisBinary
+    goServer <- startServer goBinary goPort
+    irisServer <- startServer irisBinary irisPort
+    same <- succeeds driver [ server.check, goBase, irisBase ]
+    when (server.seed > 0) do
+      x_ driver [ "seed", goBase, show server.seed ]
+      x_ driver [ "seed", irisBase, show server.seed ]
+    rows <- for server.loads \load -> do
+      runs <- for (Array.range 1 (max 1 options.runs)) \_ -> do
+        goRun <- loadOnce (load.command options.seconds goBase)
+        irisRun <- loadOnce (load.command options.seconds irisBase)
+        pure { goRun, irisRun }
+      machineLoad <- loadAverage
+      let goSide = medianLoad (runs <#> _.goRun)
+      let irisSide = medianLoad (runs <#> _.irisRun)
+      pure
+        { name: server.name <> " " <> load.name
+        , goSeconds: 1.0 `dividedBy` goSide.perSecond
+        , irisSeconds: 1.0 `dividedBy` irisSide.perSecond
+        , sameOutput: same
+        , details:
+            [ decimals 0 goSide.perSecond <> " / " <> decimals 0 irisSide.perSecond
+            , seconds goSide.p50 <> " / " <> seconds irisSide.p50
+            , seconds goSide.p99 <> " / " <> seconds irisSide.p99
+            , sizes
+            , machineLoad
+            ]
+        }
+    stopServer goServer
+    stopServer irisServer
+    pure rows
+
+  goPort = 18180
+  irisPort = 18181
+  goBase = "http://127.0.0.1:" <> show goPort
+  irisBase = "http://127.0.0.1:" <> show irisPort
+
+  startServer :: forall r. FilePath -> Int -> Om r () ExecaProcess
+  startServer binary port = do
+    server <- spawnWith binary [ show port ] (_ { stdout = Just ignore, stderr = Just ignore })
+    x_ driver [ "wait", "127.0.0.1:" <> show port ]
+    pure server
+
+  stopServer :: forall r. ExecaProcess -> Om r () Unit
+  stopServer server = do
+    _ <- server.kill # liftAff
+    void (server.getResult # liftAff)
+
+  loadOnce :: forall r. Array String -> Om r () LoadResult
+  loadOnce command = case Array.uncons command of
+    Just { head: tool, tail } -> x tool tail <#> \output -> either (const noLoad) identity (readJSON output)
+    Nothing -> pure noLoad
+  noLoad = { summary: { requestsPerSec: 0.0 }, latencyPercentiles: { p50: 0.0, p99: 0.0 } }
+  medianLoad results =
+    { perSecond: fromMaybe 0.0 (median (results <#> _.summary.requestsPerSec))
+    , p50: fromMaybe 0.0 (median (results <#> _.latencyPercentiles.p50))
+    , p99: fromMaybe 0.0 (median (results <#> _.latencyPercentiles.p99))
+    }
+
+-- | The inputs of the CLIs, made once by services/go/makedata: about 200 MB of access log, 100 MB
+-- | of orders, 140 MB of sales CSV and a tree of 50,000 files.
+makeServiceData :: forall r. Om r () Unit
+makeServiceData = do
+  maker <- buildGo "services" "./makedata" "makedata"
+  mkdirp serviceData
+  for_ [ "logs" /\ "3300000" /\ accessLog, "orders" /\ "300000" /\ orders, "csv" /\ "2500000" /\ sales, "tree" /\ "50000" /\ tree ] \(kind /\ count /\ path) -> do
+    missing <- access path
+    when (isJust missing) (x_ maker [ kind, count, path ])
+
+buildDriver :: forall r. Om r () Unit
+buildDriver = void (buildGo "services" "./drive" "drive")
+
+serviceData :: FilePath
+serviceData = "gen" / "services" / "data"
+
+accessLog :: FilePath
+accessLog = serviceData / "access.log"
+
+orders :: FilePath
+orders = serviceData / "orders.json"
+
+sales :: FilePath
+sales = serviceData / "sales.csv"
+
+tree :: FilePath
+tree = serviceData / "tree"
+
+-- | services/go/drive, which checks, seeds and loads the servers; built by `buildDriver`.
+driver :: FilePath
+driver = "bin" / "services" / "go-drive"
+
+-- | Whether a program ends well, without failing the script when it doesn't.
+succeeds :: forall r. FilePath -> Array String -> Om r () Boolean
+succeeds program arguments = do
+  running <- spawnWith program arguments identity
+  result <- running.getResult # liftAff
+  unless (result.exitCode == Just 0) (log result.stdout)
+  pure (result.exitCode == Just 0)
+
+binarySizes :: forall r. FilePath -> FilePath -> Om r () String
+binarySizes goBinary irisBinary = do
+  goBytes <- x "stat" [ "-f", "%z", goBinary ]
+  irisBytes <- x "stat" [ "-f", "%z", irisBinary ]
+  pure (mebibytes goBytes <> " / " <> mebibytes irisBytes <> " MiB")
+  where
+  mebibytes text = decimals 1 (fromMaybe 0.0 (Number.fromString (String.trim text)) `dividedBy` 1048576.0)
+
+-- | Compiles an entry point of services/, which is a Spago workspace of its own on the Go
+-- | package set, to gen/services/<name> and builds it into bin/services/iris-<name>.
+buildServiceWithIris :: forall r. String -> String -> Om r () FilePath
+buildServiceWithIris entryModule name = do
+  iris <- envOr "IRIS" "iris" >>= envOr "BENCH_IRIS"
+  root <- cwd # liftEffect
+  let generated = root / "gen" / "services" / name
+  removeDir generated
+  services <- envOr "SERVICES_DIR" "services"
+  _ <- xWith iris [ "go", "-p", "services-bench", "--entry", "Services." <> entryModule <> ".main", generated ] (_ { cwd = Just services })
+  mkdirp ("bin" / "services")
+  let binary = root / "bin" / "services" / ("iris-" <> name)
+  _ <- xWith "go" [ "build", "-o", binary, "." ] (_ { cwd = Just generated })
+  pure binary
 
 ------------------------------------------------------------------------------------------------
 -- Building

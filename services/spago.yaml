@@ -1,0 +1,35 @@
+package:
+  name: services-bench
+  dependencies:
+    - arrays
+    - console
+    - effect
+    - either
+    - foldable-traversable
+    - go-bytes
+    - go-exec
+    - go-http
+    - go-io
+    - go-map
+    - go-os
+    - integers
+    - maybe
+    - newtype
+    - ordered-collections
+    - prelude
+    - refs
+    - st
+    - strings
+    - tuples
+    - unordered-collections
+    - variant
+    - yoga-connect
+    - yoga-connect-go
+    - yoga-go-http-om
+    - yoga-http-api
+    - yoga-json
+    - yoga-om
+    - yoga-strom-io
+workspace:
+  packageSet:
+    url: https://raw.githubusercontent.com/rowtype-yoga/purescript-go-package-sets/go-0.1.18-20261128/packages.json

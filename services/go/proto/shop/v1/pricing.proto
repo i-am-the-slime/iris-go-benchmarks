@@ -1,0 +1,68 @@
+// The Go side's copy of the .proto that `printProto @Pricing` prints, with the two
+// key/value lists written as the maps they are on the wire.
+syntax = "proto3";
+
+package shop.v1;
+
+option go_package = "services/pb/shop/v1;shopv1";
+
+service Pricing {
+  rpc PriceList(PriceListRequest) returns (stream PriceEntry);
+  rpc Quote(QuoteRequest) returns (QuoteReply);
+}
+
+message PriceListRequest {
+  string category = 1;
+  int32 count = 2;
+  Tier tier = 3;
+}
+
+message PriceEntry {
+  string sku = 1;
+  int32 list_cents = 2;
+  int32 your_cents = 3;
+}
+
+message QuoteRequest {
+  Customer customer = 1;
+  repeated Line lines = 2;
+  repeated string coupons = 3;
+  map<string, string> attributes = 4;
+}
+
+message QuoteReply {
+  int32 subtotal_cents = 1;
+  int32 discount_cents = 2;
+  int32 shipping_cents = 3;
+  int32 tax_cents = 4;
+  int32 total_cents = 5;
+  repeated PricedLine lines = 6;
+  repeated string applied_coupons = 7;
+  map<string, int32> category_totals = 8;
+}
+
+message Customer {
+  string id = 1;
+  Tier tier = 2;
+  string country = 3;
+}
+
+message Line {
+  string sku = 1;
+  int32 quantity = 2;
+  int32 unit_cents = 3;
+}
+
+message PricedLine {
+  string sku = 1;
+  int32 quantity = 2;
+  string category = 3;
+  int32 line_cents = 4;
+  int32 discount_cents = 5;
+}
+
+enum Tier {
+  TIER_REGULAR = 0;
+  TIER_SILVER = 1;
+  TIER_GOLD = 2;
+}
